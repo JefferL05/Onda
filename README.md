@@ -1,13 +1,14 @@
 # Onda — Android
 
-Versão **1.0.0** ("Corrente"). Player musical Android com identidade própria:
+Versão **1.0.1** ("Corrente"). Player musical Android com identidade própria:
 busca nativa no YouTube com capas, player unificado online/offline, fila,
 biblioteca local, letras sincronizadas fornecidas pelo usuário e descoberta
 calculada no aparelho a partir do que você realmente ouve.
 
-Instale `dist/Onda-1.0.0-debug.apk` por cima da versão anterior, sem desinstalar
+Instale `dist/Onda-1.0.1-debug.apk` por cima da versão anterior, sem desinstalar
 ou limpar dados. Relatórios: [auditoria 1.0](docs/AUDITORIA-1.0.md) ·
-[validação 1.0.0](docs/VALIDACAO-1.0.0.md).
+[validação 1.0.0](docs/VALIDACAO-1.0.0.md) ·
+[validação 1.0.1](docs/VALIDACAO-1.0.1.md).
 
 ## O que há de novo na 1.0
 
@@ -37,13 +38,38 @@ sites de letras e não usa analytics próprio. Remover o app apaga tudo.
 
 ## Compilar
 
-Requer JDK 17, Android SDK 35 e Gradle 8.11.1:
+Requer JDK 17 e Android SDK 35 (o Gradle 8.11.1 vem pelo wrapper). Abra esta
+pasta no Android Studio ou configure `local.properties` com `sdk.dir`.
+
+Windows (PowerShell):
 
 ```powershell
 .\gradlew.bat assembleDebug lintDebug testDebugUnitTest
 ```
 
-ou, neste computador, `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
+Linux/macOS:
+
+```bash
+chmod +x gradlew   # o wrapper está versionado sem bit de execução
+./gradlew assembleDebug lintDebug testDebugUnitTest
+```
+
+No computador de desenvolvimento, `powershell -ExecutionPolicy Bypass -File .\build.ps1`
+localiza as ferramentas em `%LOCALAPPDATA%\AndroidBuild`, roda os testes
+puros, compila, roda lint, verifica a assinatura e copia o APK para
+`dist\Onda-<versão>-debug.apk` com o respectivo `.sha256`. Para incluir os
+testes reais com o YouTube, use `build.ps1 -LiveTests` (ou `-PliveTests` no
+Gradle); eles ficam desligados por padrão.
+
+O APK de desenvolvimento fica em `app/build/outputs/apk/debug/app-debug.apk`.
+A assinatura é de depuração, não uma chave de publicação. Para instalar com um
+dispositivo autorizado conectado: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+
+A mesma validação pode rodar no GitHub Actions a cada push na `main` e a
+cada pull request (testes puros, build debug, lint e testes unitários); o
+workflow proposto está descrito no pull request que introduziu esta seção,
+aguardando permissão `workflows` para ser adicionado em
+`.github/workflows/android.yml`.
 
 ## Funcionalidades
 
@@ -109,87 +135,23 @@ privado. Remover o app apaga tudo. Buscas, streaming, capas e downloads são
 enviados ao YouTube/Google. Não há analytics do Onda. Os formatos antigos de
 biblioteca/downloads continuam sendo lidos; os campos novos são opcionais.
 
-## Compilar
+## Licenças das dependências
 
-Requer JDK 17, Android SDK 35 e Gradle 8.11.1:
+Dependência de extração fixada em `NewPipeExtractor:v0.26.5` (GPL-3.0-or-later).
+Avisos, licenças e referências de fontes estão em
+`app/src/main/assets/licenses` e em **Sobre → Licenças** no app.
 
-```powershell
-.\gradlew.bat assembleDebug lintDebug testDebugUnitTest
-```
+## Teste local das regras puras (sem Android SDK)
 
-ou, neste computador, `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
-
-## Funcionalidades
-
-- Busca nativa com capas, artista e duração, filtros Músicas/Vídeos/Tudo e buscas recentes.
-- Cada resultado tem Ouvir, + Fila e Baixar, sem precisar abrir o navegador.
-- Navegador YouTube mantido para vídeo, com tela cheia, voltar e proteção básica opcional.
-- Mini-player com capa, estado real, pausar e próxima.
-- Player com capa grande, artista, selos Baixada/Online, barra de posição, anterior/próxima, aleatório, repetição e temporizador.
-- Fila automática persistente, com A seguir, avanço ao fim da faixa e restauração pausada.
-- Fila de downloads com até 50 itens, progresso, cancelar, tentar falhas e baixar lista inteira.
-- Configurações de download: somente Wi-Fi e economizar dados.
-- Favoritos, playlists com nome/descrição/capa, histórico, filtro sem acentos e ordenação.
-- Playlists favoritas, busca dentro da coleção, ordenação por título/artista/data e desfazer exclusão.
-- Arquivo baixado preferido automaticamente; selo Baixada nas coleções.
-- Serviço de mídia com notificação, controles de tela bloqueada, foco de áudio e pausa ao desconectar fones.
-- Letras locais/editáveis por faixa para texto fornecido pelo usuário ou licenciado.
-- Modo offline automático opcional para favoritos e fila em Wi-Fi.
-- Cache de capas privado e busca executada fora da interface.
-
-## Ouvir com a tela bloqueada
-
-Na busca ou numa coleção, toque em Ouvir. Ao explorar o navegador, abra um vídeo e toque em **Ouvir com tela apagada**. Depois de começar a tocar, bloqueie a tela pelo botão do celular e use a notificação ou os controles de mídia para pausar, voltar ou avançar. A apresentação na tela bloqueada depende das configurações de privacidade do aparelho.
-
-O player usa o arquivo baixado quando disponível; caso contrário, tenta o fluxo online. O WebView serve para descoberta e vídeo, não mantém reprodução própria em segundo plano. Não há bloqueio automático da tela nem permissão de administrador.
-
-Testes de serviço passaram em Android simulado nas APIs 26 e 35. Tela bloqueada física, Bluetooth, chamadas reais e políticas de bateria ainda precisam de validação num aparelho.
-
-## Ouvir offline
-
-1. Na busca, toque em Baixar numa música; ou abra uma coleção e use **Baixar lista**.
-2. Acompanhe em Player → Downloads. Falhas podem ser retomadas em Tentar.
-3. Depois de concluído, toque em Ouvir. A reprodução usa somente o arquivo local.
-
-O app salva M4A ou WebM, sem conversão para MP3, em armazenamento privado. Desinstalar ou limpar dados apaga tudo. Limite de 512 MB por arquivo, fila de até 50 itens e até 3 tentativas por item. Com somente Wi-Fi ativado, downloads aguardam rede Wi-Fi. O modo economizar dados prefere o menor bitrate compatível.
-
-As primeiras melhorias (0.2) foram orientadas por uma inspeção estática local de um APK de terceiros, mantida fora do repositório público. Veja os relatórios de validação abaixo.
-
-Auditoria e referências: [comparativo 0.4](docs/COMPARATIVO-0.4.md), [validação 0.4](docs/VALIDACAO-0.4.md), [validação 0.5](docs/VALIDACAO-0.5.md) e [validação 0.6](docs/VALIDACAO-0.6.md).
-
-## Limites desta versão
-
-Busca, streaming e downloads dependem do YouTube e podem mudar sem aviso, exigindo atualização do extrator. Capas vêm dos servidores de imagem do YouTube e são cacheadas no aparelho. Não há catálogo próprio, conta, sincronização, letras licenciadas ou recomendações personalizadas. Uma faixa online que falha interrompe o avanço até nova tentativa ou próxima. Forçar parada encerra o serviço; reabrir restaura a seleção pausada. O temporizador não persiste após encerrar o processo.
-
-## Dados
-
-Favoritos, playlists, buscas, histórico, sessão de reprodução, fila de downloads e arquivos ficam no armazenamento privado. Capas ficam em cache privado. Remover o app apaga tudo. Buscas, streaming, capas e downloads são enviados ao YouTube/Google. Não há analytics do Onda. A aplicação usa internet, estado da conexão/Wi-Fi, serviços de download/mídia, wake lock e notificações; não pede acesso geral aos arquivos. O WebView não acessa arquivos locais nem expõe ponte JavaScript nativa. URLs temporárias de mídia não são gravadas. Os formatos antigos de biblioteca/downloads são lidos; novos campos são opcionais.
-
-## Compilar
-
-Requer JDK 17, Android SDK 35 e Gradle 8.11.1. Abra esta pasta no Android Studio ou configure `local.properties` com `sdk.dir` e execute:
-
-```powershell
-.\gradlew.bat assembleDebug lintDebug
-```
-
-Neste computador, `powershell -ExecutionPolicy Bypass -File .\build.ps1` localiza as ferramentas em `%LOCALAPPDATA%\AndroidBuild`, executa verificações e testes, compila, roda lint e verifica a assinatura. A entrega fica em `dist\Onda-0.9.0-debug.apk`, acompanhada de seu arquivo `.sha256`. As versões anteriores são preservadas.
-
-Para incluir testes reais com o YouTube, use `powershell -ExecutionPolicy Bypass -File .\build.ps1 -LiveTests`. A execução final 0.9.0 passou 65 testes JUnit e 32 verificações independentes. Inclui busca real, resolução de áudio, download completo de 10.271.496 bytes e ExoPlayer carregando um WAV no Android simulado. Isso não substitui a validação de saída de áudio, codecs e bateria num aparelho.
-
-Dependência de extração fixada em `NewPipeExtractor:v0.26.5` (GPL-3.0-or-later). Avisos, licenças e referências de fontes estão em `app/src/main/assets/licenses` e em **Sobre → Licenças**.
-
-O APK de desenvolvimento fica em `app/build/outputs/apk/debug/app-debug.apk`. A assinatura é de depuração, não uma chave de publicação. Para instalar com um dispositivo autorizado conectado:
-
-```powershell
-adb install -r app\build\outputs\apk\debug\app-debug.apk
-```
-
-## Teste local da política de URLs
-
-```powershell
-javac -d build/policy-test app/src/main/java/app/onda/mobile/UrlPolicy.java tests/UrlPolicyTest.java
+```bash
+mkdir -p build/policy-test
+javac -encoding UTF-8 -d build/policy-test \
+  app/src/main/java/app/onda/mobile/UrlPolicy.java \
+  app/src/main/java/app/onda/mobile/LibraryQuery.java \
+  app/src/main/java/app/onda/mobile/QueueNavigator.java \
+  tests/UrlPolicyTest.java tests/LibraryRulesTest.java
 java -cp build/policy-test UrlPolicyTest
+java -cp build/policy-test LibraryRulesTest
 ```
 
 ## Verificação em aparelho
@@ -201,7 +163,7 @@ java -cp build/policy-test UrlPolicyTest
 5. Desative/ative a proteção pelo menu do navegador; confirme o carregamento.
 6. Teste sem internet, com teclado aberto e fontes grandes.
 7. Confira os controles de notificação com tela apagada, tanto para arquivo baixado quanto para streaming no player nativo.
-8. Atualize por cima da 0.1 e confira manutenção dos favoritos. Renomeie uma playlist, filtre sem acentos e alterne ordenação.
+8. Atualize por cima da versão anterior e confira a manutenção dos favoritos. Renomeie uma playlist, filtre sem acentos e alterne ordenação.
 9. Inicie uma fila, espere o fim de faixa, teste anterior/próxima, aleatório e os três modos de repetição. Abra o player pela barra.
 10. Reinicie o app e confirme que fila e buscas recentes foram preservadas.
 11. Baixe um áudio, ative modo avião e teste reprodução, pausa, busca de posição e tela apagada.
