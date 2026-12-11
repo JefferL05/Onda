@@ -65,9 +65,11 @@ O APK de desenvolvimento fica em `app/build/outputs/apk/debug/app-debug.apk`.
 A assinatura é de depuração, não uma chave de publicação. Para instalar com um
 dispositivo autorizado conectado: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
-Cada push na `main` e cada pull request rodam a mesma validação no GitHub
-Actions (`.github/workflows/android.yml`): testes puros, build debug, lint e
-testes unitários.
+A mesma validação pode rodar no GitHub Actions a cada push na `main` e a
+cada pull request (testes puros, build debug, lint e testes unitários); o
+workflow proposto está descrito no pull request que introduziu esta seção,
+aguardando permissão `workflows` para ser adicionado em
+`.github/workflows/android.yml`.
 
 ## Funcionalidades
 
