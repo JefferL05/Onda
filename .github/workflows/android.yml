@@ -42,11 +42,13 @@ jobs:
           java -cp build/policy-test UrlPolicyTest
           java -cp build/policy-test LibraryRulesTest
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Instalar plataforma e build-tools 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        # O runner ubuntu-latest já traz o Android SDK; o setup-android@v3
+        # falhou aqui com "Failed to find package 'tools'", então chamamos
+        # o sdkmanager do próprio runner.
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build debug, lint e testes unitários
         # O gradlew está versionado sem bit de execução (100644), então o
