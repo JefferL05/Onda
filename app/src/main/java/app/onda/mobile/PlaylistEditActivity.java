@@ -2,7 +2,6 @@ package app.onda.mobile;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
@@ -19,15 +18,15 @@ public final class PlaylistEditActivity extends Activity {
         LibraryStore.Playlist playlist = oldName == null ? new LibraryStore.Playlist("", "", "", false) : store.playlist(oldName);
         coverUri = state == null ? playlist.cover : state.getString("cover", playlist.cover);
         LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(Ui.dp(this,24),Ui.dp(this,24),Ui.dp(this,24),Ui.dp(this,24)); body.setBackgroundColor(Ui.BG);
+        body.setPadding(Ui.dp(this,Ui.PAGE_MARGIN),Ui.dp(this,Ui.PAGE_MARGIN),Ui.dp(this,Ui.PAGE_MARGIN),Ui.dp(this,Ui.PAGE_MARGIN)); body.setBackgroundColor(Ui.BG);
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.addView(body); setContentView(scroll);
         body.setOnApplyWindowInsetsListener((v,insets) -> {
-            v.setPadding(Ui.dp(this,24)+insets.getSystemWindowInsetLeft(),Ui.dp(this,24)+insets.getSystemWindowInsetTop(),
-                    Ui.dp(this,24)+insets.getSystemWindowInsetRight(),Ui.dp(this,24)+insets.getSystemWindowInsetBottom()); return insets;
+            v.setPadding(Ui.dp(this,Ui.PAGE_MARGIN)+insets.getSystemWindowInsetLeft(),Ui.dp(this,Ui.PAGE_MARGIN)+insets.getSystemWindowInsetTop(),
+                    Ui.dp(this,Ui.PAGE_MARGIN)+insets.getSystemWindowInsetRight(),Ui.dp(this,Ui.PAGE_MARGIN)+insets.getSystemWindowInsetBottom()); return insets;
         });
         Button back = Ui.ghost(this,"Cancelar"); back.setOnClickListener(v->finish()); body.addView(back);
         body.addView(Ui.section(this,oldName == null ? "Uma playlist, do seu jeito" : "Editar playlist"));
-        cover = Ui.cover(this,180,24); ((LinearLayout.LayoutParams)cover.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
+        cover = Ui.cover(this,180,Ui.RADIUS_XL); ((LinearLayout.LayoutParams)cover.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
         cover.setContentDescription("Capa da playlist"); body.addView(cover); CoverCache.with(this).load(cover,coverUri);
         Button choose = Ui.ghost(this,"Escolher imagem do aparelho"); choose.setOnClickListener(v ->
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*")
@@ -50,8 +49,8 @@ public final class PlaylistEditActivity extends Activity {
         });
     }
     private EditText input(String hint,String text,int max) {
-        EditText edit = new EditText(this); edit.setHint(hint); edit.setText(text); edit.setTextColor(Color.WHITE); edit.setHintTextColor(Ui.MUTED);
-        edit.setTextSize(16); edit.setSingleLine(true); edit.setMinHeight(Ui.dp(this,56));
+        EditText edit = new EditText(this); edit.setHint(hint); edit.setText(text); edit.setTextColor(Ui.TEXT); edit.setHintTextColor(Ui.MUTED);
+        edit.setTextSize(Ui.TEXT_SECTION); edit.setSingleLine(true); edit.setMinHeight(Ui.dp(this,56));
         edit.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)}); return edit;
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {

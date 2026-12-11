@@ -34,7 +34,7 @@ final class TextViews {
             for (LyricsStore.LyricLine line : lines) {
                 TextView view = new TextView(context);
                 view.setText(line.text);
-                view.setTextSize(15);
+                view.setTextSize(Ui.TEXT_BODY);
                 view.setTextColor(Ui.TEXT2);
                 view.setLineSpacing(Ui.dp(context, 5), 1f);
                 view.setPadding(0, Ui.dp(context, 6), 0, Ui.dp(context, 6));

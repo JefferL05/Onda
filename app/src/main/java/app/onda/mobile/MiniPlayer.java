@@ -37,16 +37,17 @@ final class MiniPlayer {
 
         bar = Ui.row(context);
         bar.setPadding(Ui.dp(context, 8), Ui.dp(context, 8), Ui.dp(context, 6), Ui.dp(context, 8));
-        bar.setBackground(Ui.surface(context, Ui.S3, 18, false));
-        cover = Ui.cover(context, 44, 10);
+        // Elevated tone (S3 over BG) + strong border + shadow: reads as floating.
+        bar.setBackground(Ui.surfaceStrong(context, Ui.S3, Ui.RADIUS_L));
+        bar.setElevation(Ui.dp(context, 4));
+        cover = Ui.cover(context, 44, Ui.RADIUS_S);
         bar.addView(cover);
         LinearLayout words = Ui.column(context);
         words.setPadding(Ui.dp(context, 12), 0, Ui.dp(context, 6), 0);
-        title = Ui.title(context, "", 13, Ui.TEXT);
+        title = Ui.title(context, "", Ui.TEXT_BODY, Ui.TEXT);
         title.setMaxLines(1);
         words.addView(title);
         subtitle = Ui.meta(context, "");
-        subtitle.setTextSize(11);
         subtitle.setPadding(0, Ui.dp(context, 2), 0, 0);
         words.addView(subtitle);
         bar.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
@@ -62,9 +63,9 @@ final class MiniPlayer {
         playIcon = Glyph.view(context, Glyph.PLAY, 22, Ui.BG);
         LinearLayout playButton = Ui.column(context);
         playButton.setGravity(Gravity.CENTER);
-        playButton.setBackground(Ui.aurora(context, 999));
+        playButton.setBackground(Ui.aurora(context, Ui.RADIUS_PILL));
         playButton.addView(playIcon);
-        Ui.ripple(playButton, 999);
+        Ui.ripple(playButton, Ui.RADIUS_PILL);
         playButton.setContentDescription("Ouvir ou pausar");
         playButton.setOnClickListener(Widgets.debounced(v -> player.toggle()));
         bar.addView(playButton, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
@@ -74,7 +75,8 @@ final class MiniPlayer {
         bar.addView(nextIcon, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
         bar.setOnClickListener(v -> expand.run());
         bar.setContentDescription("Abrir o player");
-        Ui.ripple(bar, 18);
+        Ui.ripple(bar, Ui.RADIUS_L);
+        Ui.roundClip(bar, Ui.RADIUS_L); // outline for the elevation shadow
 
         progressTrack = Ui.row(context);
         progressTrack.setBackgroundColor(Ui.S1);
