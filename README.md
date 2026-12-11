@@ -1,6 +1,6 @@
 # Onda — Android
 
-Versão **1.0.1** ("Corrente"). Player musical Android com identidade própria:
+Versão **1.0.2** ("Corrente"). Player musical Android com identidade própria:
 busca nativa no YouTube com capas, player unificado online/offline, fila,
 biblioteca local, letras sincronizadas fornecidas pelo usuário e descoberta
 calculada no aparelho a partir do que você realmente ouve.

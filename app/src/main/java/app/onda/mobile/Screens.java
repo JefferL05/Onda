@@ -2537,7 +2537,7 @@ final class Screens {
             refresh();
         }
         @Override void refresh() {
-            LinearLayout body = page(header("Onda 1.0.1", "Ajustes", true, null, null));
+            LinearLayout body = page(header("Onda 1.0.2", "Ajustes", true, null, null));
             PlayerController.State state = player.state();
             OfflineService service = player.service();
             SharedPreferences prefs = context.getSharedPreferences("onda_settings", Context.MODE_PRIVATE);
