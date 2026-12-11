@@ -2,7 +2,6 @@ package app.onda.mobile;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
@@ -50,7 +49,7 @@ public final class PlaylistEditActivity extends Activity {
         });
     }
     private EditText input(String hint,String text,int max) {
-        EditText edit = new EditText(this); edit.setHint(hint); edit.setText(text); edit.setTextColor(Color.WHITE); edit.setHintTextColor(Ui.MUTED);
+        EditText edit = new EditText(this); edit.setHint(hint); edit.setText(text); edit.setTextColor(Ui.TEXT); edit.setHintTextColor(Ui.MUTED);
         edit.setTextSize(16); edit.setSingleLine(true); edit.setMinHeight(Ui.dp(this,56));
         edit.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)}); return edit;
     }

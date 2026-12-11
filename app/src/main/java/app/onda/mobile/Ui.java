@@ -15,6 +15,8 @@ import android.view.ViewOutlineProvider;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import java.util.List;
 import java.util.Locale;
@@ -56,6 +58,15 @@ public final class Ui {
     public static final int AMBER       = 0xFFF5B14C;  // downloading
     public static final int RED         = 0xFFFF7A7A;
     public static final int GLASS       = 0xE60E141C;
+
+    // Genre accents (Explorar grid). Rock is lightened from #9B51E0 so the
+    // icon keeps >= 4.5:1 contrast on the S2 card (5.5:1).
+    public static final int GENRE_POP        = 0xFFFF3366;
+    public static final int GENRE_HIP_HOP    = 0xFFFF9900;
+    public static final int GENRE_ELECTRONIC = CYAN;
+    public static final int GENRE_ROCK       = 0xFFB07FE8;
+    public static final int GENRE_ACOUSTIC   = 0xFF27AE60;
+    public static final int GENRE_MPB        = 0xFF2F80ED;
 
     // Legacy aliases kept for existing call sites.
     public static final int RAISED = S2, PANEL = S2, PANEL_HIGH = S3, PANEL_HIGHER = S3,
@@ -359,7 +370,7 @@ public final class Ui {
         interactive(button, selected ? withAlpha(CYAN, 0x24) : S2, 999);
         button.setTextColor(selected ? CYAN : TEXT2);
         button.setSelected(selected);
-        button.setMinHeight(dp(context, 40));
+        button.setMinHeight(dp(context, TOUCH));
         button.setPadding(dp(context, 16), 0, dp(context, 16), 0);
         return button;
     }
@@ -372,7 +383,7 @@ public final class Ui {
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         button.setTextColor(foreground);
         interactive(button, background, 999);
-        button.setMinHeight(dp(context, 34));
+        button.setMinHeight(dp(context, TOUCH));
         button.setPadding(dp(context, 12), 0, dp(context, 12), 0);
         return button;
     }
@@ -472,7 +483,7 @@ public final class Ui {
     /** Section header: title on the left, optional quiet action on the right. */
     public static LinearLayout sectionHeader(Context context, String title, String action, Runnable run) {
         LinearLayout header = row(context);
-        header.setPadding(0, dp(context, 20), 0, dp(context, 8));
+        header.setPadding(dp(context, 20), dp(context, 20), dp(context, 20), dp(context, 8));
         TextView text = section(context, title);
         text.setPadding(0, 0, 0, 0);
         header.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
@@ -484,27 +495,25 @@ public final class Ui {
             link.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             link.setTextColor(CYAN);
             link.setBackground(null);
-            link.setPadding(dp(context, 8), 0, dp(context, 0), 0);
-            link.setMinWidth(0);
-            link.setMinimumWidth(0);
-            link.setMinHeight(dp(context, 40));
+            link.setPadding(dp(context, 12), 0, 0, 0);
+            link.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+            link.setMinWidth(dp(context, TOUCH));
+            link.setMinimumWidth(dp(context, TOUCH));
+            link.setMinHeight(dp(context, TOUCH));
             link.setOnClickListener(v -> run.run());
             header.addView(link);
         }
         return header;
     }
 
-    /** Empty state: glyph, headline, explanation, optional action. */
+    /** Empty state: vector glyph (a Glyph path), headline, explanation, optional action. */
     public static LinearLayout empty(Context context, String glyph, String title, String detail, String action, Runnable run) {
         LinearLayout box = column(context);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(dp(context, 24), dp(context, 40), dp(context, 24), dp(context, 40));
-        TextView icon = new TextView(context);
-        icon.setText(glyph);
-        icon.setTextSize(34);
-        icon.setTextColor(withAlpha(CYAN, 0xA0));
-        icon.setGravity(Gravity.CENTER);
-        box.addView(icon);
+        if (glyph != null && !glyph.isEmpty()) {
+            box.addView(Glyph.view(context, glyph, 40, withAlpha(CYAN, 0xA0)));
+        }
         TextView heading = headline(context, title);
         heading.setGravity(Gravity.CENTER);
         heading.setPadding(0, dp(context, 14), 0, dp(context, 6));
@@ -520,6 +529,20 @@ public final class Ui {
             box.addView(button, params);
         }
         return box;
+    }
+
+    /** Cyan tint for sliders, matching the checkboxes. */
+    public static void tint(SeekBar bar) {
+        bar.setProgressTintList(ColorStateList.valueOf(CYAN));
+        bar.setThumbTintList(ColorStateList.valueOf(CYAN));
+        bar.setProgressBackgroundTintList(ColorStateList.valueOf(withAlpha(TEXT3, 0x66)));
+    }
+
+    /** Cyan tint for progress bars, matching the checkboxes. */
+    public static void tint(ProgressBar bar) {
+        bar.setProgressTintList(ColorStateList.valueOf(CYAN));
+        bar.setIndeterminateTintList(ColorStateList.valueOf(CYAN));
+        bar.setProgressBackgroundTintList(ColorStateList.valueOf(withAlpha(TEXT3, 0x66)));
     }
 
     public static String formatDuration(long seconds) { return Display.duration(seconds); }

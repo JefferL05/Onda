@@ -372,17 +372,22 @@ final class Screens {
             if (header.getChildCount() > 0 && header.getChildAt(header.getChildCount() - 1) instanceof LinearLayout) {
                 LinearLayout titleLine = (LinearLayout) header.getChildAt(header.getChildCount() - 1);
                 ImageView profile = Widgets.iconButton(context, Glyph.PERSON, Ui.CYAN, 20);
+                profile.setFocusable(false);
                 profile.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x1E), 999, false));
-                profile.setContentDescription("Acesso e Segurança");
-                profile.setOnClickListener(v -> host.openWelcomeSecurity());
-                LinearLayout.LayoutParams pParams = new LinearLayout.LayoutParams(Ui.dp(context, 40), Ui.dp(context, 40));
+                FrameLayout profileTouch = new FrameLayout(context);
+                profileTouch.setContentDescription("Acesso e Segurança");
+                profileTouch.setOnClickListener(v -> host.openWelcomeSecurity());
+                Ui.ripple(profileTouch, 999);
+                profileTouch.addView(profile, new FrameLayout.LayoutParams(
+                        Ui.dp(context, 40), Ui.dp(context, 40), Gravity.CENTER));
+                LinearLayout.LayoutParams pParams = new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48));
                 pParams.leftMargin = Ui.dp(context, 8);
-                titleLine.addView(profile, pParams);
+                titleLine.addView(profileTouch, pParams);
             }
 
             // Search entry
             LinearLayout searchEntry = Ui.row(context);
-            searchEntry.setPadding(Ui.dp(context, 16), Ui.dp(context, 12), Ui.dp(context, 12), Ui.dp(context, 12));
+            searchEntry.setPadding(Ui.dp(context, 16), Ui.dp(context, 8), Ui.dp(context, 12), Ui.dp(context, 8));
             searchEntry.setBackground(Ui.surface(context, Ui.S2, 16, false));
             ImageView icon = Glyph.view(context, Glyph.SEARCH, 18, Ui.TEXT3);
             searchEntry.addView(icon);
@@ -390,10 +395,15 @@ final class Screens {
             hint.setPadding(Ui.dp(context, 10), 0, 0, 0);
             searchEntry.addView(hint, new LinearLayout.LayoutParams(0, -2, 1));
             ImageView paste = Widgets.iconButton(context, Glyph.PLUS, Ui.CYAN, 18);
+            paste.setFocusable(false);
             paste.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x1C), 999, false));
-            paste.setContentDescription("Colar link do YouTube");
-            paste.setOnClickListener(v -> pasteLink());
-            searchEntry.addView(paste, new LinearLayout.LayoutParams(Ui.dp(context, 40), Ui.dp(context, 40)));
+            FrameLayout pasteTouch = new FrameLayout(context);
+            pasteTouch.setContentDescription("Colar link do YouTube");
+            pasteTouch.setOnClickListener(v -> pasteLink());
+            Ui.ripple(pasteTouch, 999);
+            pasteTouch.addView(paste, new FrameLayout.LayoutParams(
+                    Ui.dp(context, 40), Ui.dp(context, 40), Gravity.CENTER));
+            searchEntry.addView(pasteTouch, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
             searchEntry.setOnClickListener(v -> host.selectTab(MainActivity.TAB_SEARCH, true));
             searchEntry.setFocusable(true);
             Ui.ripple(searchEntry, 16);
@@ -424,7 +434,7 @@ final class Screens {
         private void buildMoodPills(LinearLayout body) {
             android.widget.HorizontalScrollView scroll = Ui.strip(context);
             LinearLayout rail = Ui.row(context);
-            rail.setPadding(Ui.dp(context, 20), Ui.dp(context, 10), Ui.dp(context, 20), 0);
+            rail.setPadding(Ui.dp(context, 20), Ui.dp(context, 4), Ui.dp(context, 20), 0);
             for (String mood : MOODS) {
                 boolean active = mood.equalsIgnoreCase(selectedMood);
                 android.widget.Button chip = Ui.chip(context, mood, active);
@@ -433,7 +443,7 @@ final class Screens {
                     builtAt = -1;
                     refresh();
                 });
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 36));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 48));
                 params.rightMargin = Ui.dp(context, 8);
                 rail.addView(chip, params);
             }
@@ -466,7 +476,7 @@ final class Screens {
         private void buildQuickPills(LinearLayout body) {
             android.widget.HorizontalScrollView scroll = Ui.strip(context);
             LinearLayout rail = Ui.row(context);
-            rail.setPadding(Ui.dp(context, 20), Ui.dp(context, 14), Ui.dp(context, 20), 0);
+            rail.setPadding(Ui.dp(context, 20), Ui.dp(context, 8), Ui.dp(context, 20), 0);
             addPill(rail, "Favoritas", () -> host.openCollection("Músicas curtidas", LibraryStore.FAVORITES, ""));
             addPill(rail, "Tocadas recentemente", () -> host.openCollection("Tocadas recentemente", LibraryStore.RECENT, ""));
             addPill(rail, "Downloads", () -> host.openCollection("Baixadas", "downloads", ""));
@@ -478,7 +488,7 @@ final class Screens {
         private void addPill(LinearLayout rail, String text, Runnable run) {
             android.widget.Button pill = Ui.chip(context, text, false);
             pill.setOnClickListener(v -> run.run());
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 36));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 48));
             params.rightMargin = Ui.dp(context, 8);
             rail.addView(pill, params);
         }
@@ -631,7 +641,7 @@ final class Screens {
             int now = library.revision();
             if (builtAt == now) return;
             builtAt = now;
-            LinearLayout body = page(header("Descobrir", "Explorar", false, null, null));
+            LinearLayout body = page(header(null, "Explorar", false, null, null));
 
             buildCategoryChips(body);
             buildGenreGrid(body);
@@ -664,12 +674,12 @@ final class Screens {
         private void buildCategoryChips(LinearLayout body) {
             android.widget.HorizontalScrollView scroll = Ui.strip(context);
             LinearLayout rail = Ui.row(context);
-            rail.setPadding(Ui.dp(context, 20), Ui.dp(context, 4), Ui.dp(context, 20), Ui.dp(context, 8));
+            rail.setPadding(Ui.dp(context, 20), Ui.dp(context, 2), Ui.dp(context, 20), Ui.dp(context, 4));
             String[] categories = {"Músicas", "Artistas", "Álbuns", "Playlists", "Vídeos"};
             for (String cat : categories) {
                 android.widget.Button chip = Ui.chip(context, cat, false);
                 chip.setOnClickListener(v -> host.openSearchWith(cat.toLowerCase()));
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 36));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 48));
                 params.rightMargin = Ui.dp(context, 8);
                 rail.addView(chip, params);
             }
@@ -682,24 +692,20 @@ final class Screens {
             LinearLayout grid = Ui.column(context);
             grid.setPadding(Ui.dp(context, 20), 0, Ui.dp(context, 20), Ui.dp(context, 6));
 
-            String[][] genres = {
-                {"Pop", "#FF3366", Glyph.SPARK},
-                {"Hip-Hop", "#FF9900", Glyph.MIC},
-                {"Eletrônica", "#00D2FF", Glyph.BOLT},
-                {"Rock", "#9B51E0", Glyph.WAVE},
-                {"Acústico", "#27AE60", Glyph.HEART},
-                {"MPB", "#2F80ED", Glyph.LIBRARY}
-            };
+            String[] names = {"Pop", "Hip-Hop", "Eletrônica", "Rock", "Acústico", "MPB"};
+            int[] accents = {Ui.GENRE_POP, Ui.GENRE_HIP_HOP, Ui.GENRE_ELECTRONIC,
+                    Ui.GENRE_ROCK, Ui.GENRE_ACOUSTIC, Ui.GENRE_MPB};
+            String[] glyphs = {Glyph.SPARK, Glyph.MIC, Glyph.BOLT, Glyph.WAVE, Glyph.HEART, Glyph.LIBRARY};
 
-            for (int i = 0; i < genres.length; i += 2) {
+            for (int i = 0; i < names.length; i += 2) {
                 LinearLayout row = Ui.row(context);
                 row.setPadding(0, 0, 0, Ui.dp(context, 8));
-                row.addView(genreCard(genres[i][0], android.graphics.Color.parseColor(genres[i][1]), genres[i][2]),
+                row.addView(genreCard(names[i], accents[i], glyphs[i]),
                         new LinearLayout.LayoutParams(0, Ui.dp(context, 64), 1));
                 View spacer = new View(context);
                 row.addView(spacer, new LinearLayout.LayoutParams(Ui.dp(context, 8), 1));
-                if (i + 1 < genres.length) {
-                    row.addView(genreCard(genres[i + 1][0], android.graphics.Color.parseColor(genres[i + 1][1]), genres[i + 1][2]),
+                if (i + 1 < names.length) {
+                    row.addView(genreCard(names[i + 1], accents[i + 1], glyphs[i + 1]),
                             new LinearLayout.LayoutParams(0, Ui.dp(context, 64), 1));
                 }
                 grid.addView(row);
@@ -818,7 +824,7 @@ final class Screens {
         }
         @Override void refresh() {
             generation++;
-            LinearLayout header = header("Buscar", null, false, null, null);
+            LinearLayout header = header(null, "Buscar", false, null, null);
             LinearLayout body = page(header);
             body.setPadding(0, 0, 0, Ui.dp(context, 140));
             LinearLayout searchRow = Ui.row(context);
@@ -839,14 +845,19 @@ final class Screens {
             input.setText(lastQuery);
             field.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
             ImageView clear = Widgets.iconButton(context, Glyph.CLOSE, Ui.TEXT3, 16);
-            clear.setContentDescription("Limpar busca");
-            clear.setOnClickListener(v -> {
+            clear.setFocusable(false);
+            FrameLayout clearTouch = new FrameLayout(context);
+            clearTouch.setContentDescription("Limpar busca");
+            clearTouch.setOnClickListener(v -> {
                 input.setText("");
                 results.removeAllViews();
                 status.setText("");
                 showDiscover();
             });
-            field.addView(clear, new LinearLayout.LayoutParams(Ui.dp(context, 40), Ui.dp(context, 44)));
+            Ui.ripple(clearTouch, 999);
+            clearTouch.addView(clear, new FrameLayout.LayoutParams(
+                    Ui.dp(context, 40), Ui.dp(context, 44), Gravity.CENTER));
+            field.addView(clearTouch, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
             searchRow.addView(field, new LinearLayout.LayoutParams(0, Ui.dp(context, 52), 1));
             body.addView(searchRow);
             chipsScroll = Ui.strip(context);
@@ -871,7 +882,7 @@ final class Screens {
                     rebuildChips();
                     if (!lastQuery.isEmpty()) run(lastQuery);
                 });
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 36));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 48));
                 params.rightMargin = Ui.dp(context, 8);
                 chips.addView(chip, params);
             }
@@ -883,6 +894,7 @@ final class Screens {
             status.setPadding(Ui.dp(context, 20), Ui.dp(context, 8), Ui.dp(context, 20), Ui.dp(context, 4));
             body.addView(status);
             loading = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
+            Ui.tint(loading);
             loading.setIndeterminate(true);
             loading.setMax(100);
             loading.setVisibility(View.GONE);
@@ -956,7 +968,7 @@ final class Screens {
                         input.setText(term);
                         run(term);
                     });
-                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 34));
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 48));
                     params.rightMargin = Ui.dp(context, 8);
                     rail.addView(chip, params);
                 }
@@ -1049,7 +1061,7 @@ final class Screens {
                     }
                     if (items.isEmpty()) {
                         status.setText("");
-                        results.addView(Ui.empty(context, "◌", "Nada encontrado para “" + term + "”",
+                        results.addView(Ui.empty(context, Glyph.SEARCH, "Nada encontrado para “" + term + "”",
                                 "Tente outra grafia, menos palavras ou navegue por gênero.", "Buscar no YouTube",
                                 () -> host.openBrowser(UrlPolicy.search(term))));
                         return;
@@ -1086,7 +1098,7 @@ final class Screens {
             results.addView(more);
             android.widget.Button open = Ui.ghost(context, "Buscar no YouTube");
             open.setOnClickListener(v -> host.openBrowser(UrlPolicy.search(lastQuery)));
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             params.setMargins(Ui.dp(context, 20), Ui.dp(context, 6), Ui.dp(context, 20), 0);
             results.addView(open, params);
         }
@@ -1153,7 +1165,7 @@ final class Screens {
 
             android.widget.HorizontalScrollView scroll = Ui.strip(context);
             LinearLayout chips = Ui.row(context);
-            chips.setPadding(Ui.dp(context, 20), 0, Ui.dp(context, 20), Ui.dp(context, 10));
+            chips.setPadding(Ui.dp(context, 20), 0, Ui.dp(context, 20), Ui.dp(context, 6));
             String[] kinds = {
                 "Tudo", "Favoritas", "Playlists", "Artistas", "Álbuns", "Baixadas"
             };
@@ -1164,7 +1176,7 @@ final class Screens {
                     builtAt = -1;
                     refresh();
                 });
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 36));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(context, 48));
                 params.rightMargin = Ui.dp(context, 8);
                 chips.addView(chip, params);
             }
@@ -1199,8 +1211,8 @@ final class Screens {
             android.widget.Button btnQueue = Ui.chip(context, "Fila Ativa", false);
             btnQueue.setOnClickListener(Widgets.debounced(v -> host.openQueue()));
 
-            switcher.addView(btnLib, new LinearLayout.LayoutParams(0, Ui.dp(context, 42), 1));
-            switcher.addView(btnQueue, new LinearLayout.LayoutParams(0, Ui.dp(context, 42), 1));
+            switcher.addView(btnLib, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
+            switcher.addView(btnQueue, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
 
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
             params.setMargins(Ui.dp(context, 20), 0, Ui.dp(context, 20), Ui.dp(context, 10));
@@ -1226,8 +1238,8 @@ final class Screens {
             }));
             android.widget.Button queue = Ui.ghost(context, "Fila");
             queue.setOnClickListener(Widgets.debounced(v -> host.openQueue()));
-            actions.addView(open, new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1));
-            actions.addView(queue, new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1));
+            actions.addView(open, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
+            actions.addView(queue, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
             card.addView(actions);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
             params.setMargins(Ui.dp(context, 20), Ui.dp(context, 4), Ui.dp(context, 20), Ui.dp(context, 8));
@@ -1330,7 +1342,7 @@ final class Screens {
         private void buildArtists(LinearLayout body) {
             List<String> artists = library.artists();
             if (artists.isEmpty()) {
-                body.addView(Ui.empty(context, "♫", "Nenhum artista ainda",
+                body.addView(Ui.empty(context, Glyph.WAVE, "Nenhum artista ainda",
                         "Salve ou ouça músicas para ver seus artistas aqui.", "Buscar músicas",
                         () -> host.selectTab(MainActivity.TAB_SEARCH, true)));
                 return;
@@ -1348,7 +1360,7 @@ final class Screens {
         private void buildAlbums(LinearLayout body) {
             List<String> albums = library.albums();
             if (albums.isEmpty()) {
-                body.addView(Ui.empty(context, "▤", "Nenhum álbum salvo", "Ao abrir um álbum na busca, use Salvar para guardá-lo aqui.", "Buscar álbuns",
+                body.addView(Ui.empty(context, Glyph.LIBRARY, "Nenhum álbum salvo", "Ao abrir um álbum na busca, use Salvar para guardá-lo aqui.", "Buscar álbuns",
                         () -> host.selectTab(MainActivity.TAB_SEARCH, true)));
                 return;
             }
@@ -1366,7 +1378,7 @@ final class Screens {
         private void buildDownloads(LinearLayout body) {
             List<OfflineStore.Song> songs = new OfflineStore(context).songs();
             if (songs.isEmpty()) {
-                body.addView(Ui.empty(context, "↓", "Nada baixado ainda",
+                body.addView(Ui.empty(context, Glyph.DOWNLOAD, "Nada baixado ainda",
                         "Toque em Baixar numa música para ouvir sem internet.", "Buscar músicas",
                         () -> host.selectTab(MainActivity.TAB_SEARCH, true)));
                 return;
@@ -1464,7 +1476,7 @@ final class Screens {
                     }
                     else saveAsPlaylist();
                 });
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
                 params.setMargins(Ui.dp(context, 20), Ui.dp(context, 4), Ui.dp(context, 20), 0);
                 body.addView(save, params);
             }
@@ -1499,8 +1511,12 @@ final class Screens {
             LinearLayout tools = Ui.row(context);
             tools.setPadding(Ui.dp(context, 20), Ui.dp(context, 4), Ui.dp(context, 20), Ui.dp(context, 4));
             ImageView searchIcon = Widgets.iconButton(context, Glyph.SEARCH, Ui.TEXT3, 18);
-            searchIcon.setContentDescription("Filtrar nesta lista");
-            tools.addView(searchIcon, new LinearLayout.LayoutParams(Ui.dp(context, 40), Ui.dp(context, 40)));
+            searchIcon.setFocusable(false);
+            FrameLayout searchTouch = new FrameLayout(context);
+            searchTouch.setContentDescription("Filtrar nesta lista");
+            searchTouch.addView(searchIcon, new FrameLayout.LayoutParams(
+                    Ui.dp(context, 40), Ui.dp(context, 40), Gravity.CENTER));
+            tools.addView(searchTouch, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
             final EditText filter = new EditText(context);
             filter.setSingleLine(true);
             filter.setHint("Filtrar nesta lista");
@@ -1525,19 +1541,22 @@ final class Screens {
                     filter.postDelayed(queued, 260);
                 }
             });
-            tools.addView(filter, new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1));
+            tools.addView(filter, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
             TextView sort = new TextView(context);
             sort.setText("Ordenar");
             sort.setTextColor(Ui.CYAN);
             sort.setTextSize(12);
             sort.setPadding(Ui.dp(context, 8), Ui.dp(context, 10), Ui.dp(context, 4), Ui.dp(context, 10));
+            sort.setMinHeight(Ui.dp(context, Ui.TOUCH));
+            sort.setGravity(Gravity.CENTER_VERTICAL);
+            Ui.ripple(sort, 12);
             sort.setOnClickListener(v -> pickSort(sort, filter));
             tools.addView(sort);
             body.addView(tools);
             if (isPlaylist()) {
                 android.widget.Button save = Ui.ghost(context, "Editar playlist");
                 save.setOnClickListener(Widgets.debounced(v -> host.openPlaylistEditor(title, null)));
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
                 params.setMargins(Ui.dp(context, 20), Ui.dp(context, 4), Ui.dp(context, 20), 0);
                 body.addView(save, params);
             }
@@ -1703,7 +1722,7 @@ final class Screens {
                     shown += 100;
                     render();
                 }));
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
                 params.setMargins(Ui.dp(context, 20), Ui.dp(context, 8), Ui.dp(context, 20), 0);
                 list.addView(more, params);
             }
@@ -1767,7 +1786,7 @@ final class Screens {
             radioP.leftMargin = Ui.dp(context, 8);
             actions.addView(radio, radioP);
             body.addView(actions);
-            body.addView(Ui.section(context, "No aparelho"));
+            section(body, "No aparelho", null, null);
             body.addView(list);
             android.widget.Button more = Ui.ghost(context, "Ver mais deste artista no YouTube");
             more.setOnClickListener(Widgets.debounced(v -> host.openSearchWith(name)));
@@ -1840,10 +1859,10 @@ final class Screens {
                 player.toggleShuffle();
                 refresh();
             }));
-            LinearLayout.LayoutParams radioParams = new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1);
+            LinearLayout.LayoutParams radioParams = new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1);
             radioParams.rightMargin = Ui.dp(context, 8);
             toggleRow.addView(radio, radioParams);
-            toggleRow.addView(shuffle, new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1));
+            toggleRow.addView(shuffle, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
             body.addView(toggleRow);
             body.addView(list);
             android.widget.Button clear = Ui.ghost(context, "Limpar fila");
@@ -1865,7 +1884,7 @@ final class Screens {
             OfflineService service = player.service();
             List<String> order = service == null ? new ArrayList<>() : service.queueOrder();
             if (order.isEmpty()) {
-                list.addView(Ui.empty(context, "≋", "Fila vazia",
+                list.addView(Ui.empty(context, Glyph.QUEUE, "Fila vazia",
                         "Reproduza uma playlist ou adicione músicas com Tocar a seguir.", null, null));
                 return;
             }
@@ -2018,7 +2037,7 @@ final class Screens {
             page.addView(lyric);
 
             seek = new SeekBar(context);
-            seek.setPadding(0, Ui.dp(context, 10), 0, 0);
+            Ui.tint(seek);
             seek.setSplitTrack(false);
             seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
@@ -2032,7 +2051,7 @@ final class Screens {
                     player.seek(bar.getProgress());
                 }
             });
-            page.addView(seek, new LinearLayout.LayoutParams(-1, Ui.dp(context, 30)));
+            page.addView(seek, new LinearLayout.LayoutParams(-1, Ui.dp(context, 48)));
             LinearLayout times = Ui.row(context);
             elapsed = Ui.meta(context, "0:00");
             clock = Ui.meta(context, "0:00");
@@ -2262,8 +2281,8 @@ final class Screens {
             [which])).show());
             android.widget.Button stop = Ui.ghost(context, "Parar");
             stop.setOnClickListener(v -> player.stop());
-            actions.addView(sleep, new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1));
-            actions.addView(stop, new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1));
+            actions.addView(sleep, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
+            actions.addView(stop, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
             card.addView(actions);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
             params.topMargin = Ui.dp(context, 10);
@@ -2328,7 +2347,7 @@ final class Screens {
 
             android.widget.Button openEq = Ui.ghost(context, "Abrir Equalizador Profissional (DSP)");
             openEq.setOnClickListener(v -> host.openEqualizer());
-            LinearLayout.LayoutParams eqParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+            LinearLayout.LayoutParams eqParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             eqParams.topMargin = Ui.dp(context, 8);
             card.addView(openEq, eqParams);
 
@@ -2359,7 +2378,7 @@ final class Screens {
             }
             android.widget.Button edit = Ui.ghost(context, text.isEmpty() ? "Adicionar letras" : "Editar letras");
             edit.setOnClickListener(v -> editLyrics(state.url, text));
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             params.topMargin = Ui.dp(context, 8);
             card.addView(edit, params);
             panelHost.addView(card, new LinearLayout.LayoutParams(-1, -2));
@@ -2429,7 +2448,7 @@ final class Screens {
             refresh();
         }
         @Override void refresh() {
-            LinearLayout body = page(header("Onda 1.0", "Ajustes", true, null, null));
+            LinearLayout body = page(header("Onda 1.0.1", "Ajustes", true, null, null));
             PlayerController.State state = player.state();
             OfflineService service = player.service();
             SharedPreferences prefs = context.getSharedPreferences("onda_settings", Context.MODE_PRIVATE);
@@ -2441,7 +2460,7 @@ final class Screens {
             profileRow.setGravity(Gravity.CENTER_VERTICAL);
 
             TextView avatar = new TextView(context);
-            avatar.setText("LP");
+            avatar.setText("ON");
             avatar.setTextSize(16);
             avatar.setTextColor(Ui.CYAN);
             avatar.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -2451,16 +2470,10 @@ final class Screens {
 
             LinearLayout profWords = Ui.column(context);
             profWords.setPadding(Ui.dp(context, 12), 0, 0, 0);
-            LinearLayout titleBadgeRow = Ui.row(context);
-            titleBadgeRow.setGravity(Gravity.CENTER_VERTICAL);
-            TextView profName = Ui.title(context, "Lucas Prado", 16, Ui.TEXT);
-            titleBadgeRow.addView(profName);
-            View badgeSpace = new View(context);
-            titleBadgeRow.addView(badgeSpace, new LinearLayout.LayoutParams(Ui.dp(context, 8), 1));
-            titleBadgeRow.addView(Ui.fidelityBadge(context, "FLAC 24-bit"));
-            profWords.addView(titleBadgeRow);
+            TextView profName = Ui.title(context, "Onda", 16, Ui.TEXT);
+            profWords.addView(profName);
 
-            TextView profSub = Ui.meta(context, "ONDA PRO OFFLINE · Soberano");
+            TextView profSub = Ui.meta(context, "Conta local · tudo neste aparelho");
             profSub.setTextColor(Ui.CYAN);
             profWords.addView(profSub);
             profileRow.addView(profWords, new LinearLayout.LayoutParams(0, -2, 1));
@@ -2468,7 +2481,7 @@ final class Screens {
 
             android.widget.Button secBtn = Ui.ghost(context, "Gerenciar Segurança & PIN Local");
             secBtn.setOnClickListener(v -> host.openWelcomeSecurity());
-            LinearLayout.LayoutParams secParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 42));
+            LinearLayout.LayoutParams secParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             secParams.topMargin = Ui.dp(context, 12);
             profileCard.addView(secBtn, secParams);
             addCard(body, profileCard);
@@ -2485,7 +2498,7 @@ final class Screens {
 
             android.widget.Button openEq = Ui.primary(context, "Abrir Equalizador DSP");
             openEq.setOnClickListener(v -> host.openEqualizer());
-            LinearLayout.LayoutParams dspBtnParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 46));
+            LinearLayout.LayoutParams dspBtnParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             dspBtnParams.topMargin = Ui.dp(context, 10);
             dspCard.addView(openEq, dspBtnParams);
 
@@ -2505,7 +2518,7 @@ final class Screens {
                     prefs.edit().putString("streaming_quality", q).apply();
                     refresh();
                 });
-                LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(0, Ui.dp(context, 36), 1);
+                LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1);
                 qp.rightMargin = Ui.dp(context, 6);
                 qualRow.addView(chip, qp);
             }
@@ -2554,7 +2567,7 @@ final class Screens {
                 Widgets.toast(context, "Cache de capas liberado com sucesso!");
                 refresh();
             });
-            LinearLayout.LayoutParams ccParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+            LinearLayout.LayoutParams ccParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             ccParams.topMargin = Ui.dp(context, 10);
             data.addView(clearCacheBtn, ccParams);
 
@@ -2564,7 +2577,7 @@ final class Screens {
                 Widgets.toast(context, "Histórico apagado");
                 refresh();
             }).setNegativeButton("Cancelar", null).show());
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             params.topMargin = Ui.dp(context, 8);
             data.addView(history, params);
             addCard(body, data);
@@ -2587,7 +2600,7 @@ final class Screens {
 
             android.widget.Button welcBtn = Ui.ghost(context, "Boas-Vindas & Segurança Local");
             welcBtn.setOnClickListener(v -> host.openWelcomeSecurity());
-            LinearLayout.LayoutParams wbParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+            LinearLayout.LayoutParams wbParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             wbParams.topMargin = Ui.dp(context, 10);
             privCard.addView(welcBtn, wbParams);
             addCard(body, privCard);
@@ -2612,7 +2625,7 @@ final class Screens {
                     "Onda é um player musical independente para Android. " + "Não é afiliado ao Spotify, YouTube ou Google. Favoritas, playlists e histórico ficam " + "somente neste aparelho; buscas e streaming são enviados ao YouTube. " + "O player usa Media3/ExoPlayer, com fallback de compatibilidade, e o extrator " + "NewPipeExtractor (GPL-3.0-or-later)."));
             android.widget.Button licenses = Ui.ghost(context, "Licenças de terceiros");
             licenses.setOnClickListener(v -> showLicenses());
-            LinearLayout.LayoutParams lparams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 44));
+            LinearLayout.LayoutParams lparams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
             lparams.topMargin = Ui.dp(context, 8);
             about.addView(licenses, lparams);
             addCard(body, about);
@@ -2743,7 +2756,7 @@ final class Screens {
                     }
                 });
                 presetButtons.add(chip);
-                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, Ui.dp(context, 42));
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, Ui.dp(context, 48));
                 p.rightMargin = Ui.dp(context, 8);
                 presetRail.addView(chip, p);
             }
@@ -2773,6 +2786,7 @@ final class Screens {
             analogCard.addView(bassRow);
 
             bassSeek = new SeekBar(context);
+            Ui.tint(bassSeek);
             bassSeek.setMax(1000);
             bassSeek.setProgress(service == null ? 0 : service.bassBoost());
             bassSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -2783,7 +2797,7 @@ final class Screens {
                 @Override public void onStartTrackingTouch(SeekBar bar) {}
                 @Override public void onStopTrackingTouch(SeekBar bar) {}
             });
-            analogCard.addView(bassSeek, new LinearLayout.LayoutParams(-1, Ui.dp(context, 32)));
+            analogCard.addView(bassSeek, new LinearLayout.LayoutParams(-1, Ui.dp(context, 48)));
 
             // 3D Virtualizer
             LinearLayout virtRow = Ui.row(context);
@@ -2797,6 +2811,7 @@ final class Screens {
             analogCard.addView(virtRow);
 
             virtualizerSeek = new SeekBar(context);
+            Ui.tint(virtualizerSeek);
             virtualizerSeek.setMax(1000);
             virtualizerSeek.setProgress(service == null ? 0 : service.virtualizer());
             virtualizerSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -2807,7 +2822,7 @@ final class Screens {
                 @Override public void onStartTrackingTouch(SeekBar bar) {}
                 @Override public void onStopTrackingTouch(SeekBar bar) {}
             });
-            analogCard.addView(virtualizerSeek, new LinearLayout.LayoutParams(-1, Ui.dp(context, 32)));
+            analogCard.addView(virtualizerSeek, new LinearLayout.LayoutParams(-1, Ui.dp(context, 48)));
             pad(body, analogCard);
 
             // 6. Audio Output Indicator
@@ -2875,6 +2890,7 @@ final class Screens {
                     col.addView(dbText);
 
                     SeekBar slider = new SeekBar(context);
+                    Ui.tint(slider);
                     slider.setMax(rangeMillibel * 2);
                     slider.setProgress((int) (gains[b] * 100 + rangeMillibel));
                     slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -2891,7 +2907,7 @@ final class Screens {
                         @Override public void onStartTrackingTouch(SeekBar bar) {}
                         @Override public void onStopTrackingTouch(SeekBar bar) {}
                     });
-                    col.addView(slider, new LinearLayout.LayoutParams(Ui.dp(context, 120), Ui.dp(context, 32)));
+                    col.addView(slider, new LinearLayout.LayoutParams(Ui.dp(context, 120), Ui.dp(context, 48)));
 
                     TextView freqText = Ui.meta(context, labels[b]);
                     freqText.setTextColor(Ui.TEXT3);
@@ -2984,7 +3000,7 @@ final class Screens {
                     Widgets.toast(context, "O PIN deve conter exatamente 4 dígitos.");
                 }
             });
-            pinActions.addView(savePin, new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1));
+            pinActions.addView(savePin, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
 
             if (hasPin) {
                 View space = new View(context);
@@ -2996,7 +3012,7 @@ final class Screens {
                     Widgets.toast(context, "PIN removido.");
                     refresh();
                 });
-                pinActions.addView(removePin, new LinearLayout.LayoutParams(0, Ui.dp(context, 44), 1));
+                pinActions.addView(removePin, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
             }
             pinCard.addView(pinActions);
             pad(body, pinCard);

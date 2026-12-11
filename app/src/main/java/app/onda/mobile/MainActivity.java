@@ -390,6 +390,7 @@ public final class MainActivity extends Activity implements PlayerController.Lis
         browserHost.addView(bar, new FrameLayout.LayoutParams(-1, -2));
 
         browserProgress = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        Ui.tint(browserProgress);
         browserProgress.setMax(100);
         browserHost.addView(browserProgress, new FrameLayout.LayoutParams(-1, Ui.dp(this, 2)));
 

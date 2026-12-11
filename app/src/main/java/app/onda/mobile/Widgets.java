@@ -74,7 +74,7 @@ final class Widgets {
     static LinearLayout trackRow(Context context, LibraryStore.Track track, String meta, String badge,
             int badgeColor, boolean highlight, TrackAction action) {
         LinearLayout row = Ui.row(context);
-        row.setPadding(Ui.dp(context, 10), Ui.dp(context, 8), Ui.dp(context, 6), Ui.dp(context, 8));
+        row.setPadding(Ui.dp(context, 10), Ui.dp(context, 8), Ui.dp(context, 2), Ui.dp(context, 8));
         row.setBackground(Ui.surface(context, highlight ? Ui.withAlpha(Ui.CYAN, 0x14) : Ui.S1, 16, false));
 
         ImageView cover = Ui.cover(context, 52, 10);
@@ -83,7 +83,7 @@ final class Widgets {
         row.addView(cover);
 
         LinearLayout words = Ui.column(context);
-        words.setPadding(Ui.dp(context, 12), 0, Ui.dp(context, 6), 0);
+        words.setPadding(Ui.dp(context, 12), 0, Ui.dp(context, 2), 0);
         LinearLayout titleLine = Ui.row(context);
         TextView title = Ui.title(context, track.title, 15, highlight ? Ui.CYAN : Ui.TEXT);
         title.setMaxLines(1);
@@ -113,14 +113,14 @@ final class Widgets {
             likeBtn.setContentDescription(isLiked ? "Descurtir " + track.title : "Curtir " + track.title);
             toast(context, isLiked ? "Música curtida" : "Removida dos favoritos");
         });
-        row.addView(likeBtn, new LinearLayout.LayoutParams(Ui.dp(context, 40), Ui.dp(context, 48)));
+        row.addView(likeBtn, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
 
         ImageView more = iconButton(context, Glyph.MORE, Ui.TEXT3, 36);
         more.setContentDescription("Opções de " + track.title);
         more.setFocusable(false);
         more.setClickable(true);
         more.setOnClickListener(v -> action.onMore(track, row));
-        row.addView(more, new LinearLayout.LayoutParams(Ui.dp(context, 40), Ui.dp(context, 48)));
+        row.addView(more, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
 
         row.setContentDescription("Reproduzir " + track.title + (detail.isEmpty() ? "" : ", " + detail));
         Ui.ripple(row, 16);
@@ -188,15 +188,18 @@ final class Widgets {
         CoverCache.with(context).load(image, coverUrl);
         artFrame.addView(image, imageParams);
 
-        // Circular Electric Cyan Play button overlay
+        // Circular Electric Cyan Play button overlay: 34dp drawn circle
+        // inside a 48dp touch target.
         LinearLayout playOverlay = Ui.column(context);
         playOverlay.setGravity(Gravity.CENTER);
-        playOverlay.setBackground(Ui.surface(context, Ui.CYAN, 999, false));
+        LinearLayout playCircle = Ui.column(context);
+        playCircle.setGravity(Gravity.CENTER);
+        playCircle.setBackground(Ui.surface(context, Ui.CYAN, 999, false));
         ImageView playIcon = Glyph.view(context, Glyph.PLAY, 16, Ui.S0);
-        playOverlay.addView(playIcon);
+        playCircle.addView(playIcon);
+        playOverlay.addView(playCircle, new LinearLayout.LayoutParams(Ui.dp(context, 34), Ui.dp(context, 34)));
         android.widget.FrameLayout.LayoutParams playParams = new android.widget.FrameLayout.LayoutParams(
-                Ui.dp(context, 34), Ui.dp(context, 34), Gravity.BOTTOM | Gravity.END);
-        playParams.setMargins(0, 0, Ui.dp(context, 6), Ui.dp(context, 6));
+                Ui.dp(context, 48), Ui.dp(context, 48), Gravity.BOTTOM | Gravity.END);
         playOverlay.setOnClickListener(v -> {
             if (click != null)
                 click.run();
@@ -413,7 +416,7 @@ final class Widgets {
     static android.widget.HorizontalScrollView carousel(Context context, int heightDp) {
         android.widget.HorizontalScrollView scroll = Ui.strip(context);
         LinearLayout rail = Ui.row(context);
-        rail.setPadding(Ui.dp(context, 16), 0, Ui.dp(context, 6), 0);
+        rail.setPadding(Ui.dp(context, 20), 0, Ui.dp(context, 10), 0);
         scroll.addView(rail, new android.widget.HorizontalScrollView.LayoutParams(-2, -2));
         scroll.setTag(rail);
         return scroll;
