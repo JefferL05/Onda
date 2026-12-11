@@ -3,6 +3,7 @@ package app.onda.mobile;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -1959,6 +1960,11 @@ final class Screens {
         private boolean positionOnly;
         private final LinearLayout panelHost;
         private final List<TextView> tabLabels = new ArrayList<>();
+        // Cover URL + bitmap identity the backdrop was last derived from,
+        // so frequent refreshes do not resample or rebuild the gradient.
+        private String backdropKey = "";
+        private String backdropRequestedFor = "";
+        private int styledTab = -1;
         NowPlaying(MainActivity host) {
             super(host);
             panelHost = Ui.column(context);
@@ -1966,11 +1972,15 @@ final class Screens {
             refresh();
         }
         private void build() {
+            // Cover-derived backdrop lives on the fixed root, so it stays put
+            // while the page scrolls; aurora until a cover colour is known.
+            root.setBackground(Ui.auroraBackdrop());
             ScrollView scroll = new ScrollView(context);
             scroll.setFillViewport(true);
             root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
             LinearLayout page = Ui.column(context);
-            page.setPadding(Ui.dp(context, 20), Ui.dp(context, 4), Ui.dp(context, 20), Ui.dp(context, 16));
+            page.setPadding(Ui.dp(context, Ui.PAGE_MARGIN), Ui.dp(context, 4),
+                    Ui.dp(context, Ui.PAGE_MARGIN), Ui.dp(context, 16));
             scroll.addView(page);
             LinearLayout top = Ui.row(context);
             ImageView down = Widgets.iconButton(context, Glyph.DOWN, Ui.TEXT2, 22);
@@ -2005,13 +2015,30 @@ final class Screens {
             top.addView(more, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
             page.addView(top);
 
+            // Square hero cover in an elevated frame: the frame carries the
+            // rounded outline + shadow, the cover clips itself inside it.
+            // Size is bounded by page width, the 420dp cap and 48% of the
+            // screen height, so small/landscape screens keep the transport
+            // reachable (the page scrolls for the rest).
+            FrameLayout coverFrame = new FrameLayout(context);
+            coverFrame.setBackground(Ui.surfaceStrong(context, Ui.S3, Ui.RADIUS_XL));
+            Ui.roundClip(coverFrame, Ui.RADIUS_XL);
+            coverFrame.setElevation(Ui.dp(context, 16));
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                coverFrame.setOutlineSpotShadowColor(Ui.BG);
+                coverFrame.setOutlineAmbientShadowColor(Ui.BG);
+            }
             cover = Ui.cover(context, 0, Ui.RADIUS_XL);
-            LinearLayout.LayoutParams coverParams = new LinearLayout.LayoutParams(-1, 0);
+            coverFrame.addView(cover, new FrameLayout.LayoutParams(-1, -1));
             android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-            int artwork = (int) (Math.min(metrics.widthPixels, metrics.heightPixels) * 0.72f);
-            coverParams.height = Math.min(artwork, Ui.dp(context, 420));
-            coverParams.topMargin = Ui.dp(context, 8);
-            page.addView(cover, coverParams);
+            int availableWidth = metrics.widthPixels - Ui.dp(context, Ui.PAGE_MARGIN * 2);
+            int artwork = Math.min(Math.min(availableWidth, Ui.dp(context, 420)),
+                    (int) (metrics.heightPixels * 0.48f));
+            artwork = Math.max(artwork, Ui.dp(context, 160));
+            LinearLayout.LayoutParams coverParams = new LinearLayout.LayoutParams(artwork, artwork);
+            coverParams.gravity = Gravity.CENTER_HORIZONTAL;
+            coverParams.topMargin = Ui.dp(context, 12);
+            page.addView(coverFrame, coverParams);
 
             waveView = new SoundWaveView(context);
             LinearLayout.LayoutParams waveParams = new LinearLayout.LayoutParams(Ui.dp(context, 180), Ui.dp(context, 26));
@@ -2019,20 +2046,23 @@ final class Screens {
             waveParams.topMargin = Ui.dp(context, 6);
             page.addView(waveView, waveParams);
 
-            LinearLayout titleRow = Ui.row(context);
-            titleRow.setPadding(0, Ui.dp(context, 14), 0, 0);
-            LinearLayout words = Ui.column(context);
+            // Hierarchy: title owns the full width (HEADLINE), then artist
+            // (BODY, TEXT2) shares its row with the fidelity/offline badge,
+            // so a long badge no longer squeezes the title.
+            LinearLayout titleBlock = Ui.column(context);
+            titleBlock.setPadding(0, Ui.dp(context, 16), 0, 0);
             title = Ui.headline(context, "");
             title.setMaxLines(2);
-            words.addView(title);
+            titleBlock.addView(title);
+            LinearLayout artistRow = Ui.row(context);
+            artistRow.setPadding(0, Ui.dp(context, 4), 0, 0);
             artist = Ui.meta(context, "");
             artist.setTextSize(Ui.TEXT_BODY);
-            artist.setPadding(0, Ui.dp(context, 4), 0, 0);
-            words.addView(artist);
-            titleRow.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+            artistRow.addView(artist, new LinearLayout.LayoutParams(0, -2, 1));
             badge = Ui.badge(context, "", Ui.CYAN);
-            titleRow.addView(badge);
-            page.addView(titleRow);
+            artistRow.addView(badge);
+            titleBlock.addView(artistRow);
+            page.addView(titleBlock);
 
             lyric = new TextView(context);
             lyric.setTextColor(Ui.CYAN);
@@ -2058,7 +2088,11 @@ final class Screens {
             });
             page.addView(seek, new LinearLayout.LayoutParams(-1, Ui.dp(context, 48)));
             LinearLayout times = Ui.row(context);
+            // META 12sp; elapsed in TEXT (it moves), total in TEXT2 — both
+            // stay above 4.5:1 on the darkened cover backdrop.
             elapsed = Ui.meta(context, "0:00");
+            elapsed.setTextColor(Ui.TEXT);
+            elapsed.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             clock = Ui.meta(context, "0:00");
             times.addView(elapsed, new LinearLayout.LayoutParams(0, -2, 1));
             times.addView(clock);
@@ -2066,7 +2100,7 @@ final class Screens {
 
             LinearLayout controls = Ui.row(context);
             controls.setGravity(Gravity.CENTER);
-            controls.setPadding(0, Ui.dp(context, 14), 0, 0);
+            controls.setPadding(0, Ui.dp(context, 18), 0, 0);
             shuffleIcon = Widgets.iconButton(context, Glyph.SHUFFLE, Ui.TEXT3, 22);
             shuffleIcon.setContentDescription("Aleatório");
             shuffleIcon.setOnClickListener(Widgets.debounced(v -> {
@@ -2082,7 +2116,7 @@ final class Screens {
             playButton.setBackground(Ui.masterPlay(context));
             playButton.addView(playIcon);
             LinearLayout.LayoutParams playParams = new LinearLayout.LayoutParams(Ui.dp(context, 64), Ui.dp(context, 64));
-            playParams.setMargins(Ui.dp(context, 18), 0, Ui.dp(context, 18), 0);
+            playParams.setMargins(Ui.dp(context, 22), 0, Ui.dp(context, 22), 0);
             Ui.ripple(playButton, Ui.RADIUS_PILL);
             playButton.setOnClickListener(Widgets.debounced(v -> player.toggle()));
             playButton.setContentDescription("Ouvir ou pausar");
@@ -2103,7 +2137,7 @@ final class Screens {
             page.addView(controls);
 
             LinearLayout quick = Ui.row(context);
-            quick.setPadding(0, Ui.dp(context, 10), 0, 0);
+            quick.setPadding(0, Ui.dp(context, 12), 0, 0);
             quick.setGravity(Gravity.CENTER);
 
             likeIcon = Widgets.iconButton(context, Glyph.HEART_BORDER, Ui.TEXT3, 20);
@@ -2164,8 +2198,10 @@ final class Screens {
             quick.addView(queue, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1));
             page.addView(quick);
 
-            LinearLayout tabs = Ui.row(context);
-            tabs.setPadding(0, Ui.dp(context, 14), 0, 0);
+            // Segmented control: one pill container, the selected segment is
+            // a soft cyan pill (styled in refresh), every segment is a 48dp
+            // target. Same three panels and click behaviour as before.
+            LinearLayout tabs = Ui.segmented(context);
             String[] names = {
                 "Detalhes", "Letras", "Fila"
             };
@@ -2176,7 +2212,6 @@ final class Screens {
                 label.setTextSize(Ui.TEXT_BODY);
                 label.setGravity(Gravity.CENTER);
                 label.setMinHeight(Ui.dp(context, Ui.TOUCH));
-                Ui.ripple(label, Ui.RADIUS_S);
                 label.setPadding(0, Ui.dp(context, 10), 0, Ui.dp(context, 10));
                 label.setOnClickListener(v -> {
                     tab = index;
@@ -2184,28 +2219,51 @@ final class Screens {
                     refresh();
                 });
                 tabLabels.add(label);
-                tabs.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+                LinearLayout.LayoutParams segmentParams =
+                        new LinearLayout.LayoutParams(0, Ui.dp(context, Ui.TOUCH), 1);
+                segmentParams.setMargins(Ui.dp(context, 2), 0, Ui.dp(context, 2), 0);
+                tabs.addView(label, segmentParams);
             }
-            page.addView(tabs);
+            LinearLayout.LayoutParams tabsParams = new LinearLayout.LayoutParams(-1, -2);
+            tabsParams.topMargin = Ui.dp(context, 18);
+            page.addView(tabs, tabsParams);
             page.addView(panelHost);
         }
         @Override void refresh() {
             PlayerController.State state = player.state();
             if (waveView != null) waveView.setPlaying(state.playing);
             if (state.hasTrack) {
-                CoverCache.with(context).load(cover, state.cover);
+                // The one-shot callback fires when the cover bitmap is in
+                // memory (or the load resolves without one), which is when
+                // the backdrop can be derived from it.
+                String coverUrl = state.cover == null ? "" : state.cover;
+                Runnable onCoverReady = null;
+                if (!coverUrl.equals(backdropRequestedFor)) {
+                    backdropRequestedFor = coverUrl;
+                    onCoverReady = () -> applyBackdrop(coverUrl);
+                }
+                CoverCache.with(context).load(cover, coverUrl, onCoverReady);
                 title.setText(state.title);
                 artist.setText(state.artist.isEmpty() ? "Onda" : state.artist);
             } else {
                 title.setText("Seu player");
                 artist.setText("Escolha uma música para começar");
+                backdropRequestedFor = "";
+                if (!"none".equals(backdropKey)) {
+                    backdropKey = "none";
+                    root.setBackground(Ui.auroraBackdrop());
+                }
             }
             if (state.loading || state.buffering) {
                 badge.setText("Carregando…");
                 badge.setTextColor(Ui.AMBER);
                 badge.setBackground(Ui.surface(context, Ui.withAlpha(Ui.AMBER, 0x22), Ui.RADIUS_PILL, false));
+            } else if (state.offline && !state.device) {
+                badge.setText("Baixada • Lossless");
+                badge.setTextColor(Ui.GREEN);
+                badge.setBackground(Ui.surface(context, Ui.withAlpha(Ui.GREEN, 0x22), Ui.RADIUS_PILL, false));
             } else {
-                badge.setText(state.device ? "FLAC 24-bit • Lossless" : state.offline ? "Baixada • Lossless" : "Lossless FLAC • 320k");
+                badge.setText(state.device ? "FLAC 24-bit • Lossless" : "Lossless FLAC • 320k");
                 badge.setTextColor(Ui.CYAN);
                 badge.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x22), Ui.RADIUS_PILL, false));
             }
@@ -2236,11 +2294,16 @@ final class Screens {
             elapsed.setText(Display.clock(state.positionMs));
             lyric.setText(state.lyric);
             lyric.setVisibility(state.lyric.isEmpty() ? View.GONE : View.VISIBLE);
-            for (int i = 0;
-            i < tabLabels.size();
-            i++) {
-                tabLabels.get(i).setTextColor(i == tab ? Ui.CYAN : Ui.TEXT3);
-                tabLabels.get(i).setTypeface(Typeface.create("sans-serif-medium", i == tab ? Typeface.BOLD : Typeface.NORMAL));
+            if (styledTab != tab) {
+                styledTab = tab;
+                for (int i = 0; i < tabLabels.size(); i++) {
+                    TextView label = tabLabels.get(i);
+                    boolean selected = i == tab;
+                    Ui.styleSegment(label, selected);
+                    Ui.ripple(label, Ui.RADIUS_PILL);
+                    label.setContentDescription(
+                            label.getText() + (selected ? ", selecionado" : ""));
+                }
             }
             String signature = tab + "|" + (state.url == null ? "" : state.url) + "|" + state.engine + "|" + state.jobs.size() + "|" + state.downloading + "|" + (state.downloadPercent / 5) + "|" + (state.sleepRemainingMs > 0) + "|" + library.revision();
             if (signature.equals(panelSignature)) return;
@@ -2249,6 +2312,27 @@ final class Screens {
             if (tab == 0) buildDetails(state);
             else if (tab == 1) buildLyrics(state);
             else buildQueue(state);
+        }
+        /**
+         * Derives the backdrop from the current cover bitmap, if it is in
+         * memory; otherwise the darkened aurora fallback. Stale callbacks
+         * (track already changed) and repeat calls for the same bitmap are
+         * ignored, so the gradient only changes with the cover.
+         */
+        private void applyBackdrop(String coverUrl) {
+            String url = coverUrl == null ? "" : coverUrl;
+            PlayerController.State current = player.state();
+            if (!current.hasTrack || !url.equals(current.cover == null ? "" : current.cover)) {
+                // Allow a fresh request if this cover becomes current again.
+                if (url.equals(backdropRequestedFor)) backdropRequestedFor = "";
+                return;
+            }
+            Bitmap bitmap = CoverCache.with(context).peek(url);
+            String key = url + "@" + (bitmap == null ? 0 : System.identityHashCode(bitmap));
+            if (key.equals(backdropKey)) return;
+            backdropKey = key;
+            int dominant = bitmap == null ? 0 : Ui.dominantColor(bitmap);
+            root.setBackground(dominant == 0 ? Ui.auroraBackdrop() : Ui.coverGradient(dominant));
         }
         @Override void refreshPosition() {
             PlayerController.State state = player.state();

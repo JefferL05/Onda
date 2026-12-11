@@ -2,6 +2,7 @@ package app.onda.mobile;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Typeface;
@@ -211,6 +212,111 @@ public final class Ui {
 
     public static int withAlpha(int color, int alpha) {
         return (color & 0x00FFFFFF) | (alpha << 24);
+    }
+
+    // ------------------------------------------------- cover-derived backdrop
+    /**
+     * Dominant-ish cover colour by manual pixel sampling (no Palette
+     * dependency): a coarse grid, weighted toward saturated pixels so a
+     * colourful subject wins over a grey/white border. Returns 0 when there
+     * is no usable bitmap, so callers can fall back to {@link #auroraBackdrop()}.
+     */
+    public static int dominantColor(Bitmap bitmap) {
+        if (bitmap == null || bitmap.isRecycled()
+                || bitmap.getWidth() <= 0 || bitmap.getHeight() <= 0) return 0;
+        int stepX = Math.max(1, bitmap.getWidth() / 24);
+        int stepY = Math.max(1, bitmap.getHeight() / 24);
+        double weight = 0, red = 0, green = 0, blue = 0;
+        double plainWeight = 0, plainRed = 0, plainGreen = 0, plainBlue = 0;
+        try {
+        for (int y = stepY / 2; y < bitmap.getHeight(); y += stepY) {
+            for (int x = stepX / 2; x < bitmap.getWidth(); x += stepX) {
+                int pixel = bitmap.getPixel(x, y);
+                if (Color.alpha(pixel) < 128) continue;
+                int r = Color.red(pixel), g = Color.green(pixel), b = Color.blue(pixel);
+                plainWeight += 1;
+                plainRed += r; plainGreen += g; plainBlue += b;
+                int max = Math.max(r, Math.max(g, b));
+                int min = Math.min(r, Math.min(g, b));
+                // Skip near-black/near-white: they carry no hue worth tinting with.
+                if (max < 24 || min > 232) continue;
+                double saturation = max == 0 ? 0 : (max - min) / (double) max;
+                double w = 0.35 + saturation;
+                weight += w;
+                red += r * w; green += g * w; blue += b * w;
+            }
+        }
+        } catch (RuntimeException unreadable) {
+            return 0; // e.g. a hardware bitmap: caller uses the aurora fallback.
+        }
+        if (weight > 0) {
+            return Color.rgb((int) Math.round(red / weight),
+                    (int) Math.round(green / weight), (int) Math.round(blue / weight));
+        }
+        if (plainWeight > 0) {
+            return Color.rgb((int) Math.round(plainRed / plainWeight),
+                    (int) Math.round(plainGreen / plainWeight),
+                    (int) Math.round(plainBlue / plainWeight));
+        }
+        return 0;
+    }
+
+    private static double luminance(int color) {
+        return 0.2126 * linear(Color.red(color))
+                + 0.7152 * linear(Color.green(color))
+                + 0.0722 * linear(Color.blue(color));
+    }
+
+    private static double linear(int channel) {
+        double value = channel / 255.0;
+        return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+    }
+
+    /**
+     * Vertical cover tint → BG. The top stop is the cover colour pulled
+     * toward BG and darkened until its relative luminance is at most 0.045,
+     * which keeps TEXT, TEXT2 and the cyan eyebrow/badge above 4.5:1 on it;
+     * everything below the midpoint is closer to BG still.
+     */
+    public static GradientDrawable coverGradient(int dominant) {
+        int top = blend(BG, dominant, 0.45f);
+        for (int i = 0; i < 6 && luminance(top) > 0.045; i++) {
+            top = blend(top, BG, 0.30f);
+        }
+        return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{top, blend(top, BG, 0.55f), BG});
+    }
+
+    /** Darkened aurora fallback when no cover colour is available yet. */
+    public static GradientDrawable auroraBackdrop() {
+        return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{blend(BG, CYAN, 0.18f), blend(BG, VIOLET, 0.12f), BG});
+    }
+
+    // ------------------------------------------------------------ segmented
+    /** Single pill container holding segmented options (Detalhes/Letras/Fila). */
+    public static LinearLayout segmented(Context context) {
+        LinearLayout container = row(context);
+        container.setBackground(surfaceStrong(context, S1, RADIUS_PILL));
+        int padding = dp(context, 4);
+        container.setPadding(padding, padding, padding, padding);
+        return container;
+    }
+
+    /**
+     * One segment's resting/selected look: selected is a soft cyan pill with
+     * bright text, unselected is quiet TEXT2 on the container. Callers wrap
+     * with {@link #ripple(View, int)} afterwards for press feedback.
+     */
+    public static void styleSegment(TextView label, boolean selected) {
+        Context context = label.getContext();
+        label.setBackground(selected
+                ? surface(context, withAlpha(CYAN, 0x2E), RADIUS_PILL, false)
+                : null);
+        label.setTextColor(selected ? CYAN_LIGHT : TEXT2);
+        label.setTypeface(Typeface.create("sans-serif-medium",
+                selected ? Typeface.BOLD : Typeface.NORMAL));
+        label.setSelected(selected);
     }
 
     // ------------------------------------------------- interaction
