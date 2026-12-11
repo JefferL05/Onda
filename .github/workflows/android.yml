@@ -51,11 +51,7 @@ jobs:
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build debug, lint e testes unitários
-        # O gradlew está versionado sem bit de execução (100644), então o
-        # chmod é necessário em runners Linux/macOS.
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug lintDebug testDebugUnitTest
+        run: ./gradlew --no-daemon assembleDebug lintDebug testDebugUnitTest
 
       - name: Guardar relatórios em caso de falha
         if: failure()
