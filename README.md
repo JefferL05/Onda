@@ -5,8 +5,11 @@ busca nativa no YouTube com capas, player unificado online/offline, fila,
 biblioteca local, letras sincronizadas fornecidas pelo usuário e descoberta
 calculada no aparelho a partir do que você realmente ouve.
 
-Instale `dist/Onda-1.0.1-debug.apk` por cima da versão anterior, sem desinstalar
-ou limpar dados. Relatórios: [auditoria 1.0](docs/AUDITORIA-1.0.md) ·
+Baixe o APK da versão desejada nas
+[GitHub Releases](https://github.com/JefferL05/Onda/releases) e instale por
+cima da versão anterior, sem desinstalar ou limpar dados. Os APKs não ficam
+mais versionados na árvore do repositório (a antiga pasta `dist/` saiu; os
+arquivos antigos continuam acessíveis pelo histórico do Git). Relatórios: [auditoria 1.0](docs/AUDITORIA-1.0.md) ·
 [validação 1.0.0](docs/VALIDACAO-1.0.0.md) ·
 [validação 1.0.1](docs/VALIDACAO-1.0.1.md).
 
@@ -57,7 +60,9 @@ chmod +x gradlew   # o wrapper está versionado sem bit de execução
 No computador de desenvolvimento, `powershell -ExecutionPolicy Bypass -File .\build.ps1`
 localiza as ferramentas em `%LOCALAPPDATA%\AndroidBuild`, roda os testes
 puros, compila, roda lint, verifica a assinatura e copia o APK para
-`dist\Onda-<versão>-debug.apk` com o respectivo `.sha256`. Para incluir os
+`dist\Onda-<versão>-debug.apk` com o respectivo `.sha256` (pasta local, fora
+do Git; a publicação para download é feita como GitHub Release, com o APK e o
+`.sha256` anexados). Para incluir os
 testes reais com o YouTube, use `build.ps1 -LiveTests` (ou `-PliveTests` no
 Gradle); eles ficam desligados por padrão.
 
@@ -65,11 +70,9 @@ O APK de desenvolvimento fica em `app/build/outputs/apk/debug/app-debug.apk`.
 A assinatura é de depuração, não uma chave de publicação. Para instalar com um
 dispositivo autorizado conectado: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
-A mesma validação pode rodar no GitHub Actions a cada push na `main` e a
-cada pull request (testes puros, build debug, lint e testes unitários); o
-workflow proposto está descrito no pull request que introduziu esta seção,
-aguardando permissão `workflows` para ser adicionado em
-`.github/workflows/android.yml`.
+A mesma validação roda no GitHub Actions a cada push na `main` e a cada
+pull request (testes puros, build debug, lint e testes unitários), pelo
+workflow em `.github/workflows/android.yml`.
 
 ## Funcionalidades
 
@@ -134,6 +137,19 @@ downloads e arquivos ficam no armazenamento privado. Capas ficam em cache
 privado. Remover o app apaga tudo. Buscas, streaming, capas e downloads são
 enviados ao YouTube/Google. Não há analytics do Onda. Os formatos antigos de
 biblioteca/downloads continuam sendo lidos; os campos novos são opcionais.
+
+## Licença
+
+O Onda é software livre licenciado sob a **GNU General Public License
+v3.0 ou posterior (GPL-3.0-or-later)**; o texto completo está no arquivo
+[`LICENSE`](LICENSE) na raiz deste repositório. Você pode usar, estudar,
+modificar e redistribuir o código nos termos dessa licença.
+
+A escolha acompanha a dependência principal de extração, o
+NewPipeExtractor, também GPL-3.0-or-later: como o APK distribuído linka essa
+biblioteca, o conjunto distribuído cumpre a GPL de qualquer forma, e
+licenciar o Onda na mesma licença deixa isso explícito para quem lê o
+repositório.
 
 ## Licenças das dependências
 
