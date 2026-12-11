@@ -2,6 +2,17 @@
 **/build/
 local.properties
 *.jks
+*.keystore
 .idea/
 .vscode/
 analysis/spotify/
+
+# Artefatos gerados pelo build (os APKs de dist/ já versionados não são
+# afetados; novos APKs de release continuam podendo ser adicionados de
+# propósito com "git add -f" ou removendo a regra abaixo).
+*.aab
+*.ap_
+.cxx/
+.externalNativeBuild/
+captures/
+*.iml

@@ -24,7 +24,12 @@ public final class Display {
     public static String size(long bytes) {
         if (bytes < 0) return "—";
         if (bytes < 1024) return bytes + " B";
-        if (bytes < 1024 * 1024) return String.format(Locale.ROOT, "%.0f KB", bytes / 1024.0);
-        return String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024));
+        // Round first so values just below a unit boundary never render as
+        // "1024 KB" / "1024.0 MB"; promote to the next unit instead.
+        long kb = Math.round(bytes / 1024.0);
+        if (kb < 1024) return kb + " KB";
+        double mb = bytes / (1024.0 * 1024);
+        if (mb < 1023.95) return String.format(Locale.ROOT, "%.1f MB", mb);
+        return String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024 * 1024));
     }
 }

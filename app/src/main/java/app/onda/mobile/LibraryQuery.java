@@ -10,6 +10,7 @@ public final class LibraryQuery {
     private LibraryQuery() {}
 
     public static String normalized(String value) {
+        if (value == null) return "";
         return Normalizer.normalize(value, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT).trim();
     }
@@ -20,8 +21,8 @@ public final class LibraryQuery {
 
     /** Newest first, unique ignoring accents/case, bounded, without mutating the caller. */
     public static List<String> rememberSearch(List<String> previous, String query) {
-        String trimmed = query.trim();
-        List<String> result = new ArrayList<>(previous);
+        String trimmed = query == null ? "" : query.trim();
+        List<String> result = previous == null ? new ArrayList<>() : new ArrayList<>(previous);
         if (trimmed.isEmpty()) return result;
         result.removeIf(item -> normalized(item).equals(normalized(trimmed)));
         result.add(0, trimmed);
