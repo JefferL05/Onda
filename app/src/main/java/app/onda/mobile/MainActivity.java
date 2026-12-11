@@ -54,6 +54,8 @@ public final class MainActivity extends Activity implements PlayerController.Lis
     private final List<LinearLayout> navTabs = new ArrayList<>();
     private final List<ImageView> navGlyphs = new ArrayList<>();
     private final List<TextView> navLabels = new ArrayList<>();
+    private final List<LinearLayout> navPills = new ArrayList<>();
+    private final List<String> navNames = new ArrayList<>();
     private boolean wide;
 
     private LinearLayout miniHost;
@@ -168,23 +170,30 @@ public final class MainActivity extends Activity implements PlayerController.Lis
     private void addTab(String glyph, String label) {
         LinearLayout tabView = Ui.column(this);
         tabView.setGravity(Gravity.CENTER);
-        tabView.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 6));
+        tabView.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
         tabView.setContentDescription(label);
-        Ui.ripple(tabView, 16);
+        Ui.ripple(tabView, Ui.RADIUS_M);
+        // Selected indicator: soft cyan pill behind the icon only, so the
+        // tab's own ripple background is never overwritten.
+        LinearLayout pill = Ui.column(this);
+        pill.setGravity(Gravity.CENTER);
         ImageView icon = Glyph.view(this, glyph, 22, Ui.TEXT3);
-        tabView.addView(icon);
+        pill.addView(icon);
+        tabView.addView(pill, new LinearLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 32)));
         TextView text = new TextView(this);
         text.setText(label);
-        text.setTextSize(10);
+        text.setTextSize(Ui.TEXT_META);
         text.setTextColor(Ui.TEXT3);
         text.setGravity(Gravity.CENTER);
-        text.setPadding(0, Ui.dp(this, 3), 0, 0);
+        text.setPadding(0, Ui.dp(this, 2), 0, 0);
         tabView.addView(text);
         int index = navTabs.size();
         tabView.setOnClickListener(v -> selectTab(index, true));
         navTabs.add(tabView);
         navGlyphs.add(icon);
         navLabels.add(text);
+        navPills.add(pill);
+        navNames.add(label);
     }
 
     private void layoutNavigation() {
@@ -194,12 +203,14 @@ public final class MainActivity extends Activity implements PlayerController.Lis
         navBar.setGravity(wide ? Gravity.TOP : Gravity.CENTER_VERTICAL);
         for (LinearLayout tabView : navTabs) {
             ViewGroup.LayoutParams params = tabView.getLayoutParams();
-            if (params == null) params = new LinearLayout.LayoutParams(0, Ui.dp(this, 60), 1);
+            if (params == null) params = new LinearLayout.LayoutParams(0, Ui.dp(this, 64), 1);
             if (params instanceof LinearLayout.LayoutParams) {
                 ((LinearLayout.LayoutParams) params).width = wide ? Ui.dp(this, 168) : 0;
-                ((LinearLayout.LayoutParams) params).height = wide ? Ui.dp(this, 60) : 0;
+                // Height is fixed in both modes: in the horizontal phone bar
+                // weight only distributes width, so height 0 collapsed tabs.
+                ((LinearLayout.LayoutParams) params).height = Ui.dp(this, 64);
                 ((LinearLayout.LayoutParams) params).weight = wide ? 0 : 1;
-                if (wide) ((LinearLayout.LayoutParams) params).topMargin = Ui.dp(this, 4);
+                ((LinearLayout.LayoutParams) params).topMargin = wide ? Ui.dp(this, 4) : 0;
             }
             tabView.setLayoutParams(params);
         }
@@ -274,7 +285,9 @@ public final class MainActivity extends Activity implements PlayerController.Lis
             navLabels.get(i).setTypeface(Typeface.create("sans-serif-medium", selected ? Typeface.BOLD : Typeface.NORMAL));
             View parent = navTabs.get(i);
             parent.setSelected(selected);
-            parent.setBackground(selected ? Ui.surface(this, Ui.withAlpha(Ui.CYAN, 0x10), 16, false) : null);
+            parent.setContentDescription(navNames.get(i) + (selected ? ", selecionado" : ""));
+            navPills.get(i).setBackground(selected
+                    ? Ui.surface(this, Ui.withAlpha(Ui.CYAN, 0x24), Ui.RADIUS_PILL, false) : null);
         }
         if (player != null) player.state();
     }
@@ -371,7 +384,7 @@ public final class MainActivity extends Activity implements PlayerController.Lis
         bar.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
         browserTitle = new TextView(this);
         browserTitle.setTextColor(Ui.TEXT);
-        browserTitle.setTextSize(13);
+        browserTitle.setTextSize(Ui.TEXT_BODY);
         browserTitle.setMaxLines(1);
         browserTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         bar.addView(browserTitle, new LinearLayout.LayoutParams(0, -2, 1));
@@ -543,7 +556,7 @@ public final class MainActivity extends Activity implements PlayerController.Lis
         if (undoBar != null) root.removeView(undoBar);
         LinearLayout bar = Ui.row(this);
         undoBar = bar;
-        bar.setBackground(Ui.surface(this, Ui.S3, 18, false));
+        bar.setBackground(Ui.surfaceStrong(this, Ui.S3, Ui.RADIUS_L));
         bar.setPadding(Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
         LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(-1, -2);
         barParams.setMargins(Ui.dp(this, 12), 0, Ui.dp(this, 12), Ui.dp(this, 8));
@@ -553,7 +566,7 @@ public final class MainActivity extends Activity implements PlayerController.Lis
         TextView action = new TextView(this);
         action.setText("Desfazer");
         action.setTextColor(Ui.CYAN);
-        action.setTextSize(13);
+        action.setTextSize(Ui.TEXT_BODY);
         action.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         action.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10));
         action.setOnClickListener(v -> {

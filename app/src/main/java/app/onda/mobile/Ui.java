@@ -12,6 +12,9 @@ import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewOutlineProvider;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.AlphaAnimation;
+import android.view.animation.Animation;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -20,6 +23,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import java.util.List;
 import java.util.Locale;
+import java.util.WeakHashMap;
 
 /**
  * Onda design system, version 2 — "Corrente" (the current).
@@ -78,6 +82,28 @@ public final class Ui {
     public static final int WIDE_DP = 840;
     public static final int TOUCH = 48;
 
+    /** Single lateral page margin (dp). Cards sit on it; their inner padding
+     *  is what offsets covers, so cover edges line up across sections. */
+    public static final int PAGE_MARGIN = 20;
+
+    // Closed radius scale (dp): S inner art / small surfaces, M rows and
+    // fields, L cards, XL hero art, PILL chips/badges/circles. No other
+    // radius should appear at a call site.
+    public static final int RADIUS_S = 12;
+    public static final int RADIUS_M = 16;
+    public static final int RADIUS_L = 20;
+    public static final int RADIUS_XL = 24;
+    public static final int RADIUS_PILL = 999;
+
+    // Closed type scale (sp). Glyph sizes in circular buttons are icon
+    // sizes, not type, and stay outside this scale.
+    public static final int TEXT_DISPLAY = 30;
+    public static final int TEXT_HEADLINE = 22;
+    public static final int TEXT_SECTION = 17;
+    public static final int TEXT_BODY = 14;
+    public static final int TEXT_META = 12;
+    public static final int TEXT_EYEBROW = 10;
+
     private Ui() {}
 
     private static float density = 1f;
@@ -89,22 +115,82 @@ public final class Ui {
     private static int dpStatic(int value) { return Math.round(value * density); }
 
     // ------------------------------------------------------------ shapes
-    public static GradientDrawable card() { return card(20); }
+    public static GradientDrawable card() { return card(RADIUS_L); }
 
     public static GradientDrawable card(int radiusDp) {
         GradientDrawable background = new GradientDrawable();
         background.setColor(S1);
         background.setCornerRadius(dpStatic(radiusDp));
-        background.setStroke(1, LINE);
+        // LINE_STRONG (not the hairline) so cards separate from BG at a glance.
+        background.setStroke(dpStatic(1), LINE_STRONG);
         return background;
     }
 
     public static GradientDrawable surface(Context context, int color, int radius, boolean focused) {
+        return surface(context, color, radius, focused ? CYAN : LINE, focused ? 2 : 1);
+    }
+
+    /** Surface with the stronger card border, for rows/floating bars on BG. */
+    public static GradientDrawable surfaceStrong(Context context, int color, int radius) {
+        return surface(context, color, radius, LINE_STRONG, 1);
+    }
+
+    private static GradientDrawable surface(Context context, int color, int radius, int stroke, int strokeDp) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(color);
         drawable.setCornerRadius(dp(context, radius));
-        drawable.setStroke(dp(context, focused ? 2 : 1), focused ? CYAN : LINE);
+        drawable.setStroke(dp(context, strokeDp), stroke);
         return drawable;
+    }
+
+    /** Borderless S3 placeholder block (skeleton bars, cover backing). */
+    public static GradientDrawable placeholder(Context context, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(S3);
+        drawable.setCornerRadius(dp(context, radius));
+        return drawable;
+    }
+
+    // ------------------------------------------------------------ shimmer
+    // Alpha-only skeleton pulse. State is keyed weakly by view (the cover
+    // tag belongs to CoverCache), stops on detach and resumes on re-attach
+    // only while still marked loading; stopShimmer clears the mark.
+    private static final WeakHashMap<View, Boolean> SHIMMERING = new WeakHashMap<>();
+    private static final WeakHashMap<View, Boolean> SHIMMER_WATCHED = new WeakHashMap<>();
+
+    public static void startShimmer(View view) {
+        if (view == null) return;
+        if (!SHIMMER_WATCHED.containsKey(view)) {
+            SHIMMER_WATCHED.put(view, Boolean.TRUE);
+            view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) {
+                    if (SHIMMERING.containsKey(v)) runShimmer(v);
+                }
+                @Override public void onViewDetachedFromWindow(View v) {
+                    v.clearAnimation();
+                    v.setAlpha(1f);
+                }
+            });
+        }
+        boolean already = SHIMMERING.containsKey(view);
+        SHIMMERING.put(view, Boolean.TRUE);
+        if (!already || view.getAnimation() == null) runShimmer(view);
+    }
+
+    private static void runShimmer(View view) {
+        AlphaAnimation pulse = new AlphaAnimation(1f, 0.55f);
+        pulse.setDuration(900);
+        pulse.setRepeatMode(Animation.REVERSE);
+        pulse.setRepeatCount(Animation.INFINITE);
+        pulse.setInterpolator(new AccelerateDecelerateInterpolator());
+        view.startAnimation(pulse);
+    }
+
+    public static void stopShimmer(View view) {
+        if (view == null) return;
+        SHIMMERING.remove(view);
+        view.clearAnimation();
+        view.setAlpha(1f);
     }
 
     /** The Onda signature: cyan→violet diagonal, used for the one true primary action. */
@@ -182,7 +268,7 @@ public final class Ui {
     public static TextView display(Context context, String text) {
         TextView view = new TextView(context);
         view.setText(text);
-        view.setTextSize(30);
+        view.setTextSize(TEXT_DISPLAY);
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         view.setTextColor(TEXT);
         view.setLetterSpacing(-0.02f);
@@ -194,7 +280,7 @@ public final class Ui {
     public static TextView headline(Context context, String text) {
         TextView view = new TextView(context);
         view.setText(text);
-        view.setTextSize(22);
+        view.setTextSize(TEXT_HEADLINE);
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         view.setTextColor(TEXT);
         view.setLetterSpacing(-0.01f);
@@ -206,7 +292,7 @@ public final class Ui {
     public static TextView section(Context context, String text) {
         TextView view = new TextView(context);
         view.setText(text);
-        view.setTextSize(17);
+        view.setTextSize(TEXT_SECTION);
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         view.setTextColor(TEXT);
         view.setPadding(0, dp(context, 24), 0, dp(context, 12));
@@ -217,7 +303,7 @@ public final class Ui {
     public static TextView eyebrow(Context context, String text) {
         TextView view = new TextView(context);
         view.setText(text.toUpperCase(Locale.ROOT));
-        view.setTextSize(10);
+        view.setTextSize(TEXT_EYEBROW);
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         view.setTextColor(CYAN);
         view.setLetterSpacing(0.16f);
@@ -229,7 +315,7 @@ public final class Ui {
     public static TextView body(Context context, String text) {
         TextView view = new TextView(context);
         view.setText(text);
-        view.setTextSize(14);
+        view.setTextSize(TEXT_BODY);
         view.setTextColor(TEXT2);
         view.setLineSpacing(dp(context, 5), 1f);
         return view;
@@ -239,7 +325,7 @@ public final class Ui {
     public static TextView meta(Context context, String text) {
         TextView view = new TextView(context);
         view.setText(text);
-        view.setTextSize(12);
+        view.setTextSize(TEXT_META);
         view.setTextColor(TEXT2);
         view.setMaxLines(1);
         view.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -263,14 +349,14 @@ public final class Ui {
         Button button = new Button(context);
         button.setText(text);
         button.setAllCaps(false);
-        button.setTextSize(15);
+        button.setTextSize(TEXT_BODY);
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         ColorStateList textColors = new ColorStateList(
                 new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{}},
                 new int[]{withAlpha(BG, 0x60), BG});
         button.setTextColor(textColors);
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(0xFFFFFFFF, 0x40)),
-                aurora(context, 999), aurora(context, 999)));
+                aurora(context, RADIUS_PILL), aurora(context, RADIUS_PILL)));
         button.setMinHeight(dp(context, 52));
         button.setPadding(dp(context, 22), 0, dp(context, 22), 0);
         button.setGravity(Gravity.CENTER);
@@ -293,10 +379,10 @@ public final class Ui {
 
         if (primary) {
             button.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(0xFFFFFFFF, 0x40)),
-                    aurora(context, 999), aurora(context, 999)));
+                    aurora(context, RADIUS_PILL), aurora(context, RADIUS_PILL)));
             button.setPadding(dp(context, 20), 0, dp(context, 20), 0);
         } else {
-            interactive(button, S2, 16);
+            interactive(button, S2, RADIUS_M);
             button.setPadding(dp(context, 16), 0, dp(context, 16), 0);
         }
 
@@ -307,7 +393,7 @@ public final class Ui {
 
         TextView label = new TextView(context);
         label.setText(text);
-        label.setTextSize(primary ? 15 : 13);
+        label.setTextSize(TEXT_BODY);
         label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         label.setTextColor(fgColor);
         label.setSingleLine(true);
@@ -325,7 +411,7 @@ public final class Ui {
         Button button = new Button(context);
         button.setText(glyph);
         button.setAllCaps(false);
-        button.setTextSize(24);
+        button.setTextSize(24); // glyph size, not type (see type scale)
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         button.setTextColor(BG);
         button.setGravity(Gravity.CENTER);
@@ -333,7 +419,7 @@ public final class Ui {
         button.setMinWidth(0);
         button.setMinimumWidth(0);
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(0xFFFFFFFF, 0x40)),
-                aurora(context, 999), aurora(context, 999)));
+                aurora(context, RADIUS_PILL), aurora(context, RADIUS_PILL)));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(context, 64), dp(context, 64));
         button.setLayoutParams(params);
         button.setContentDescription(button.getText());
@@ -345,13 +431,13 @@ public final class Ui {
         Button button = new Button(context);
         button.setText(text);
         button.setAllCaps(false);
-        button.setTextSize(13);
+        button.setTextSize(TEXT_BODY);
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         ColorStateList textColors = new ColorStateList(
                 new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{}},
                 new int[]{withAlpha(CYAN, 0x60), CYAN});
         button.setTextColor(textColors);
-        interactive(button, S2, 16);
+        interactive(button, S2, RADIUS_M);
         button.setMinHeight(dp(context, TOUCH));
         button.setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6));
         button.setAllCaps(false);
@@ -365,9 +451,9 @@ public final class Ui {
         Button button = new Button(context);
         button.setText(text);
         button.setAllCaps(false);
-        button.setTextSize(13);
+        button.setTextSize(TEXT_BODY);
         button.setTypeface(Typeface.create("sans-serif-medium", selected ? Typeface.BOLD : Typeface.NORMAL));
-        interactive(button, selected ? withAlpha(CYAN, 0x24) : S2, 999);
+        interactive(button, selected ? withAlpha(CYAN, 0x24) : S2, RADIUS_PILL);
         button.setTextColor(selected ? CYAN : TEXT2);
         button.setSelected(selected);
         button.setMinHeight(dp(context, TOUCH));
@@ -379,10 +465,10 @@ public final class Ui {
         Button button = new Button(context);
         button.setText(text);
         button.setAllCaps(false);
-        button.setTextSize(12);
+        button.setTextSize(TEXT_META);
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         button.setTextColor(foreground);
-        interactive(button, background, 999);
+        interactive(button, background, RADIUS_PILL);
         button.setMinHeight(dp(context, TOUCH));
         button.setPadding(dp(context, 12), 0, dp(context, 12), 0);
         return button;
@@ -392,14 +478,15 @@ public final class Ui {
     public static TextView badge(Context context, String text, int color) {
         TextView view = new TextView(context);
         view.setText(text);
-        view.setTextSize(9);
+        view.setTextSize(TEXT_EYEBROW);
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         view.setTextColor(color);
         view.setAllCaps(true);
         view.setLetterSpacing(0.08f);
         view.setGravity(Gravity.CENTER);
         view.setPadding(dp(context, 7), dp(context, 3), dp(context, 7), dp(context, 3));
-        view.setBackground(surface(context, withAlpha(color, 0x22), 6, false));
+        // Pill, not the old 6dp: at badge height 12dp already reads as a pill.
+        view.setBackground(surface(context, withAlpha(color, 0x22), RADIUS_PILL, false));
         return view;
     }
 
@@ -424,10 +511,7 @@ public final class Ui {
     public static ImageView cover(Context context, int sizeDp, int radiusDp) {
         ImageView view = new ImageView(context);
         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(S3);
-        background.setCornerRadius(dp(context, radiusDp));
-        view.setBackground(background);
+        view.setBackground(placeholder(context, radiusDp));
         view.setImageResource(R.drawable.ic_onda);
         roundClip(view, radiusDp);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(context, sizeDp), dp(context, sizeDp));
@@ -439,10 +523,7 @@ public final class Ui {
     public static ImageView coverFill(Context context, int radiusDp) {
         ImageView view = new ImageView(context);
         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(S3);
-        background.setCornerRadius(dp(context, radiusDp));
-        view.setBackground(background);
+        view.setBackground(placeholder(context, radiusDp));
         view.setImageResource(R.drawable.ic_onda);
         roundClip(view, radiusDp);
         return view;
@@ -474,7 +555,7 @@ public final class Ui {
     public static LinearLayout cardContainer(Context context) {
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackground(card(20));
+        box.setBackground(card(RADIUS_L));
         int padding = dp(context, 16);
         box.setPadding(padding, padding, padding, padding);
         return box;
@@ -491,7 +572,7 @@ public final class Ui {
             Button link = new Button(context);
             link.setText(action);
             link.setAllCaps(false);
-            link.setTextSize(12);
+            link.setTextSize(TEXT_META);
             link.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             link.setTextColor(CYAN);
             link.setBackground(null);

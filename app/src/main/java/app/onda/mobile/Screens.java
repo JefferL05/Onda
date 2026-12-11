@@ -88,10 +88,10 @@ final class Screens {
                 TextView link = new TextView(context);
                 link.setText(action);
                 link.setTextColor(Ui.CYAN);
-                link.setTextSize(13);
+                link.setTextSize(Ui.TEXT_BODY);
                 link.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 link.setMinHeight(Ui.dp(context, Ui.TOUCH));
-                Ui.ripple(link, 12);
+                Ui.ripple(link, Ui.RADIUS_S);
                 link.setPadding(Ui.dp(context, 10), Ui.dp(context, 12), 0, Ui.dp(context, 12));
                 link.setOnClickListener(v -> actionRun.run());
                 titleLine.addView(link);
@@ -151,7 +151,7 @@ final class Screens {
 
         void error(LinearLayout body, String message, Runnable retry) {
             LinearLayout card = Ui.cardContainer(context);
-            card.addView(Ui.title(context, message, 14, Ui.TEXT));
+            card.addView(Ui.title(context, message, Ui.TEXT_BODY, Ui.TEXT));
             android.widget.Button again = Ui.primary(context, "Tentar novamente");
             again.setOnClickListener(v -> retry.run());
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
@@ -253,7 +253,7 @@ final class Screens {
             fillPaint.setStyle(Paint.Style.FILL);
 
             textPaint.setColor(Ui.TEXT3);
-            textPaint.setTextSize(Ui.dp(context, 11));
+            textPaint.setTextSize(Ui.dp(context, Ui.TEXT_META));
             textPaint.setTextAlign(Paint.Align.CENTER);
 
             peakBadgePaint.setColor(Ui.withAlpha(Ui.CYAN, 0x22));
@@ -342,10 +342,10 @@ final class Screens {
             float badgeLeft = badgeRight - badgeWidth;
             float badgeTop = Ui.dp(getContext(), 4);
             float badgeBottom = badgeTop + badgeHeight;
-            canvas.drawRoundRect(badgeLeft, badgeTop, badgeRight, badgeBottom, Ui.dp(getContext(), 6), Ui.dp(getContext(), 6), peakBadgePaint);
+            canvas.drawRoundRect(badgeLeft, badgeTop, badgeRight, badgeBottom, Ui.dp(getContext(), Ui.RADIUS_PILL), Ui.dp(getContext(), Ui.RADIUS_PILL), peakBadgePaint);
             Paint tagText = new Paint(Paint.ANTI_ALIAS_FLAG);
             tagText.setColor(Ui.CYAN);
-            tagText.setTextSize(Ui.dp(getContext(), 10));
+            tagText.setTextSize(Ui.dp(getContext(), Ui.TEXT_EYEBROW));
             tagText.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
             tagText.setTextAlign(Paint.Align.CENTER);
             canvas.drawText(peakTag, badgeLeft + badgeWidth / 2f, badgeTop + badgeHeight * 0.7f, tagText);
@@ -373,11 +373,11 @@ final class Screens {
                 LinearLayout titleLine = (LinearLayout) header.getChildAt(header.getChildCount() - 1);
                 ImageView profile = Widgets.iconButton(context, Glyph.PERSON, Ui.CYAN, 20);
                 profile.setFocusable(false);
-                profile.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x1E), 999, false));
+                profile.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x1E), Ui.RADIUS_PILL, false));
                 FrameLayout profileTouch = new FrameLayout(context);
                 profileTouch.setContentDescription("Acesso e Segurança");
                 profileTouch.setOnClickListener(v -> host.openWelcomeSecurity());
-                Ui.ripple(profileTouch, 999);
+                Ui.ripple(profileTouch, Ui.RADIUS_PILL);
                 profileTouch.addView(profile, new FrameLayout.LayoutParams(
                         Ui.dp(context, 40), Ui.dp(context, 40), Gravity.CENTER));
                 LinearLayout.LayoutParams pParams = new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48));
@@ -388,7 +388,7 @@ final class Screens {
             // Search entry
             LinearLayout searchEntry = Ui.row(context);
             searchEntry.setPadding(Ui.dp(context, 16), Ui.dp(context, 8), Ui.dp(context, 12), Ui.dp(context, 8));
-            searchEntry.setBackground(Ui.surface(context, Ui.S2, 16, false));
+            searchEntry.setBackground(Ui.surface(context, Ui.S2, Ui.RADIUS_M, false));
             ImageView icon = Glyph.view(context, Glyph.SEARCH, 18, Ui.TEXT3);
             searchEntry.addView(icon);
             TextView hint = Ui.meta(context, "Músicas, artistas, álbuns…");
@@ -396,17 +396,17 @@ final class Screens {
             searchEntry.addView(hint, new LinearLayout.LayoutParams(0, -2, 1));
             ImageView paste = Widgets.iconButton(context, Glyph.PLUS, Ui.CYAN, 18);
             paste.setFocusable(false);
-            paste.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x1C), 999, false));
+            paste.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x1C), Ui.RADIUS_PILL, false));
             FrameLayout pasteTouch = new FrameLayout(context);
             pasteTouch.setContentDescription("Colar link do YouTube");
             pasteTouch.setOnClickListener(v -> pasteLink());
-            Ui.ripple(pasteTouch, 999);
+            Ui.ripple(pasteTouch, Ui.RADIUS_PILL);
             pasteTouch.addView(paste, new FrameLayout.LayoutParams(
                     Ui.dp(context, 40), Ui.dp(context, 40), Gravity.CENTER));
             searchEntry.addView(pasteTouch, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
             searchEntry.setOnClickListener(v -> host.selectTab(MainActivity.TAB_SEARCH, true));
             searchEntry.setFocusable(true);
-            Ui.ripple(searchEntry, 16);
+            Ui.ripple(searchEntry, Ui.RADIUS_M);
 
             LinearLayout body = page(header);
             pad(body, searchEntry);
@@ -715,7 +715,7 @@ final class Screens {
 
         private View genreCard(String name, int accentColor, String glyph) {
             LinearLayout card = Ui.row(context);
-            card.setBackground(Ui.surface(context, Ui.S2, 14, false));
+            card.setBackground(Ui.surfaceStrong(context, Ui.S2, Ui.RADIUS_M));
             card.setPadding(Ui.dp(context, 12), Ui.dp(context, 8), Ui.dp(context, 12), Ui.dp(context, 8));
             card.setGravity(Gravity.CENTER_VERTICAL);
 
@@ -724,15 +724,14 @@ final class Screens {
 
             LinearLayout words = Ui.column(context);
             words.setPadding(Ui.dp(context, 8), 0, 0, 0);
-            TextView title = Ui.title(context, name, 14, Ui.TEXT);
+            TextView title = Ui.title(context, name, Ui.TEXT_BODY, Ui.TEXT);
             TextView sub = Ui.meta(context, "Explorar");
             sub.setTextColor(Ui.TEXT3);
-            sub.setTextSize(10);
             words.addView(title);
             words.addView(sub);
             card.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
 
-            Ui.ripple(card, 14);
+            Ui.ripple(card, Ui.RADIUS_M);
             card.setOnClickListener(v -> host.openSearchWith(name + " música"));
             return card;
         }
@@ -796,7 +795,7 @@ final class Screens {
             LinearLayout box = Ui.column(context);
             TextView big = new TextView(context);
             big.setText(value);
-            big.setTextSize(24);
+            big.setTextSize(Ui.TEXT_HEADLINE);
             big.setTextColor(Ui.TEXT);
             big.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             box.addView(big);
@@ -831,14 +830,14 @@ final class Screens {
             searchRow.setPadding(Ui.dp(context, 20), 0, Ui.dp(context, 20), Ui.dp(context, 8));
             LinearLayout field = Ui.row(context);
             field.setPadding(Ui.dp(context, 14), 0, Ui.dp(context, 4), 0);
-            field.setBackground(Ui.surface(context, Ui.S2, 16, false));
+            field.setBackground(Ui.surface(context, Ui.S2, Ui.RADIUS_M, false));
             field.addView(Glyph.view(context, Glyph.SEARCH, 18, Ui.TEXT3));
             input = new EditText(context);
             input.setSingleLine(true);
             input.setHint("Músicas, artistas, álbuns…");
             input.setHintTextColor(Ui.TEXT3);
             input.setTextColor(Ui.TEXT);
-            input.setTextSize(15);
+            input.setTextSize(Ui.TEXT_BODY);
             input.setBackground(null);
             input.setPadding(Ui.dp(context, 10), Ui.dp(context, 12), Ui.dp(context, 4), Ui.dp(context, 12));
             input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
@@ -854,7 +853,7 @@ final class Screens {
                 status.setText("");
                 showDiscover();
             });
-            Ui.ripple(clearTouch, 999);
+            Ui.ripple(clearTouch, Ui.RADIUS_PILL);
             clearTouch.addView(clear, new FrameLayout.LayoutParams(
                     Ui.dp(context, 40), Ui.dp(context, 44), Gravity.CENTER));
             field.addView(clearTouch, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
@@ -890,7 +889,7 @@ final class Screens {
             body.addView(chipsScroll);
             status = new TextView(context);
             status.setTextColor(Ui.TEXT2);
-            status.setTextSize(12);
+            status.setTextSize(Ui.TEXT_META);
             status.setPadding(Ui.dp(context, 20), Ui.dp(context, 8), Ui.dp(context, 20), Ui.dp(context, 4));
             body.addView(status);
             loading = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
@@ -944,7 +943,7 @@ final class Screens {
             i++) {
                 android.widget.Button chip = (android.widget.Button) chips.getChildAt(i);
                 boolean selected = kinds[i].equals(filter);
-                Ui.interactive(chip, selected ? Ui.withAlpha(Ui.CYAN, 0x24) : Ui.S2, 999);
+                Ui.interactive(chip, selected ? Ui.withAlpha(Ui.CYAN, 0x24) : Ui.S2, Ui.RADIUS_PILL);
                 chip.setTextColor(selected ? Ui.CYAN : Ui.TEXT2);
                 chip.setSelected(selected);
                 chip.setTypeface(Typeface.create("sans-serif-medium", selected ? Typeface.BOLD : Typeface.NORMAL));
@@ -1038,6 +1037,7 @@ final class Screens {
             status.setTextColor(Ui.TEXT2);
             status.setText("Buscando…");
             loading.setVisibility(View.VISIBLE);
+            Widgets.addSkeletonRows(results, context, 5);
             pending = WORKERS.submit(() -> {
                 List<YoutubeSearch.Result> found = null;
                 String error = null;
@@ -1051,6 +1051,7 @@ final class Screens {
                 host.runOnUiThread(() -> {
                     if (request != generation || host.isFinishing()) return;
                     loading.setVisibility(View.GONE);
+                    results.removeAllViews();
                     if (items == null) {
                         status.setText("");
                         error(results, "Não foi possível buscar agora.", () -> run(term));
@@ -1113,6 +1114,7 @@ final class Screens {
             results.removeAllViews();
             status.setText("Carregando " + result.title + "…");
             loading.setVisibility(View.VISIBLE);
+            Widgets.addSkeletonRows(results, context, 5);
             final int request = ++generation;
             if (pending != null) pending.cancel(true);
             pending = WORKERS.submit(() -> {
@@ -1121,6 +1123,8 @@ final class Screens {
                     host.runOnUiThread(() -> {
                         if (request != generation) return;
                         loading.setVisibility(View.GONE);
+                        results.removeAllViews();
+                        status.setText("");
                         String key = "remote:" + result.kind + ":" + result.url;
                         library.cacheCollection(key, loaded.tracks);
                         host.openCollection(loaded.title, key, loaded.cover);
@@ -1132,6 +1136,7 @@ final class Screens {
                         if (request != generation) return;
                         loading.setVisibility(View.GONE);
                         status.setText("");
+                        results.removeAllViews();
                         error(results, "Não foi possível abrir esta coleção.", () -> loadCollection(result));
                     });
                 }
@@ -1204,7 +1209,7 @@ final class Screens {
 
         private void buildSegmentedSwitcher(LinearLayout body) {
             LinearLayout switcher = Ui.row(context);
-            switcher.setBackground(Ui.surface(context, Ui.S2, 14, false));
+            switcher.setBackground(Ui.surface(context, Ui.S2, Ui.RADIUS_M, false));
             switcher.setPadding(Ui.dp(context, 4), Ui.dp(context, 4), Ui.dp(context, 4), Ui.dp(context, 4));
 
             android.widget.Button btnLib = Ui.chip(context, "Biblioteca", true);
@@ -1226,7 +1231,7 @@ final class Screens {
             List<OfflineStore.Song> songs = store.songs();
             long total = 0;
             for (OfflineStore.Song song : songs) total += song.bytes;
-            card.addView(Ui.title(context, Ui.songs(songs.size()) + " baixadas", 18, Ui.TEXT));
+            card.addView(Ui.title(context, Ui.songs(songs.size()) + " baixadas", Ui.TEXT_SECTION, Ui.TEXT));
             card.addView(Ui.meta(context, Display.size(total) + " em áudio local · FLAC/Opus bit-perfect"));
             LinearLayout actions = Ui.row(context);
             actions.setPadding(0, Ui.dp(context, 12), 0, 0);
@@ -1452,7 +1457,7 @@ final class Screens {
             LinearLayout body = page(header);
             LinearLayout hero = Ui.row(context);
             hero.setPadding(Ui.dp(context, 20), Ui.dp(context, 8), Ui.dp(context, 20), Ui.dp(context, 8));
-            ImageView art = Ui.cover(context, 104, 18);
+            ImageView art = Ui.cover(context, 104, Ui.RADIUS_L);
             CoverCache.with(context).load(art, resolveCover());
             heroArt = art;
             hero.addView(art);
@@ -1522,7 +1527,7 @@ final class Screens {
             filter.setHint("Filtrar nesta lista");
             filter.setHintTextColor(Ui.TEXT3);
             filter.setTextColor(Ui.TEXT);
-            filter.setTextSize(13);
+            filter.setTextSize(Ui.TEXT_BODY);
             filter.setBackground(null);
             filter.addTextChangedListener(new TextWatcher() {
                 private Runnable queued;
@@ -1545,11 +1550,11 @@ final class Screens {
             TextView sort = new TextView(context);
             sort.setText("Ordenar");
             sort.setTextColor(Ui.CYAN);
-            sort.setTextSize(12);
+            sort.setTextSize(Ui.TEXT_META);
             sort.setPadding(Ui.dp(context, 8), Ui.dp(context, 10), Ui.dp(context, 4), Ui.dp(context, 10));
             sort.setMinHeight(Ui.dp(context, Ui.TOUCH));
             sort.setGravity(Gravity.CENTER_VERTICAL);
-            Ui.ripple(sort, 12);
+            Ui.ripple(sort, Ui.RADIUS_S);
             sort.setOnClickListener(v -> pickSort(sort, filter));
             tools.addView(sort);
             body.addView(tools);
@@ -1566,7 +1571,7 @@ final class Screens {
                 updateDownloadButton();
             }
             count.setTextColor(Ui.TEXT2);
-            count.setTextSize(12);
+            count.setTextSize(Ui.TEXT_META);
             count.setPadding(Ui.dp(context, 20), Ui.dp(context, 8), Ui.dp(context, 20), Ui.dp(context, 4));
             body.addView(count);
             body.addView(list);
@@ -1746,7 +1751,7 @@ final class Screens {
             LinearLayout hero = Ui.column(context);
             hero.setPadding(Ui.dp(context, 20), Ui.dp(context, 12), Ui.dp(context, 20), Ui.dp(context, 12));
             List<LibraryStore.Track> tracks = library.artistTracks(name);
-            ImageView avatar = Ui.cover(context, 112, 999);
+            ImageView avatar = Ui.cover(context, 112, Ui.RADIUS_PILL);
             LinearLayout.LayoutParams avatarParams = (LinearLayout.LayoutParams) avatar.getLayoutParams();
             avatarParams.gravity = Gravity.CENTER_HORIZONTAL;
             if (!tracks.isEmpty()) CoverCache.with(context).load(avatar, tracks.get(0).thumbnail);
@@ -2000,7 +2005,7 @@ final class Screens {
             top.addView(more, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
             page.addView(top);
 
-            cover = Ui.cover(context, 0, 24);
+            cover = Ui.cover(context, 0, Ui.RADIUS_XL);
             LinearLayout.LayoutParams coverParams = new LinearLayout.LayoutParams(-1, 0);
             android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
             int artwork = (int) (Math.min(metrics.widthPixels, metrics.heightPixels) * 0.72f);
@@ -2021,7 +2026,7 @@ final class Screens {
             title.setMaxLines(2);
             words.addView(title);
             artist = Ui.meta(context, "");
-            artist.setTextSize(13);
+            artist.setTextSize(Ui.TEXT_BODY);
             artist.setPadding(0, Ui.dp(context, 4), 0, 0);
             words.addView(artist);
             titleRow.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
@@ -2031,7 +2036,7 @@ final class Screens {
 
             lyric = new TextView(context);
             lyric.setTextColor(Ui.CYAN);
-            lyric.setTextSize(13);
+            lyric.setTextSize(Ui.TEXT_BODY);
             lyric.setMaxLines(2);
             lyric.setPadding(0, Ui.dp(context, 10), 0, 0);
             page.addView(lyric);
@@ -2078,7 +2083,7 @@ final class Screens {
             playButton.addView(playIcon);
             LinearLayout.LayoutParams playParams = new LinearLayout.LayoutParams(Ui.dp(context, 64), Ui.dp(context, 64));
             playParams.setMargins(Ui.dp(context, 18), 0, Ui.dp(context, 18), 0);
-            Ui.ripple(playButton, 999);
+            Ui.ripple(playButton, Ui.RADIUS_PILL);
             playButton.setOnClickListener(Widgets.debounced(v -> player.toggle()));
             playButton.setContentDescription("Ouvir ou pausar");
             ImageView next = Widgets.iconButton(context, Glyph.NEXT, Ui.TEXT, 26);
@@ -2168,10 +2173,10 @@ final class Screens {
                 final int index = i;
                 TextView label = new TextView(context);
                 label.setText(names[i]);
-                label.setTextSize(13);
+                label.setTextSize(Ui.TEXT_BODY);
                 label.setGravity(Gravity.CENTER);
                 label.setMinHeight(Ui.dp(context, Ui.TOUCH));
-                Ui.ripple(label, 12);
+                Ui.ripple(label, Ui.RADIUS_S);
                 label.setPadding(0, Ui.dp(context, 10), 0, Ui.dp(context, 10));
                 label.setOnClickListener(v -> {
                     tab = index;
@@ -2198,11 +2203,11 @@ final class Screens {
             if (state.loading || state.buffering) {
                 badge.setText("Carregando…");
                 badge.setTextColor(Ui.AMBER);
-                badge.setBackground(Ui.surface(context, Ui.withAlpha(Ui.AMBER, 0x22), 6, false));
+                badge.setBackground(Ui.surface(context, Ui.withAlpha(Ui.AMBER, 0x22), Ui.RADIUS_PILL, false));
             } else {
                 badge.setText(state.device ? "FLAC 24-bit • Lossless" : state.offline ? "Baixada • Lossless" : "Lossless FLAC • 320k");
                 badge.setTextColor(Ui.CYAN);
-                badge.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x22), 6, false));
+                badge.setBackground(Ui.surface(context, Ui.withAlpha(Ui.CYAN, 0x22), Ui.RADIUS_PILL, false));
             }
             playIcon.setImageDrawable(Glyph.drawable(
                     state.playing || (state.loading && state.playing) ? Glyph.PAUSE : Glyph.PLAY, Ui.BG, true));
@@ -2372,7 +2377,7 @@ final class Screens {
                 TextView body = new TextView(context);
                 body.setText(text);
                 body.setTextColor(Ui.TEXT);
-                body.setTextSize(15);
+                body.setTextSize(Ui.TEXT_BODY);
                 body.setLineSpacing(Ui.dp(context, 6), 1f);
                 card.addView(body);
             }
@@ -2461,16 +2466,16 @@ final class Screens {
 
             TextView avatar = new TextView(context);
             avatar.setText("ON");
-            avatar.setTextSize(16);
+            avatar.setTextSize(Ui.TEXT_SECTION);
             avatar.setTextColor(Ui.CYAN);
             avatar.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
             avatar.setGravity(Gravity.CENTER);
-            avatar.setBackground(Ui.surface(context, Ui.S3, 999, true));
+            avatar.setBackground(Ui.surface(context, Ui.S3, Ui.RADIUS_PILL, true));
             profileRow.addView(avatar, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
 
             LinearLayout profWords = Ui.column(context);
             profWords.setPadding(Ui.dp(context, 12), 0, 0, 0);
-            TextView profName = Ui.title(context, "Onda", 16, Ui.TEXT);
+            TextView profName = Ui.title(context, "Onda", Ui.TEXT_SECTION, Ui.TEXT);
             profWords.addView(profName);
 
             TextView profSub = Ui.meta(context, "Conta local · tudo neste aparelho");
@@ -2489,7 +2494,7 @@ final class Screens {
             // 2. Sound & Equalizer DSP Section
             LinearLayout dspCard = Ui.cardContainer(context);
             dspCard.addView(Ui.eyebrow(context, "Equalizador Profissional"));
-            TextView dspTitle = Ui.title(context, "DSP Master Engine", 16, Ui.TEXT);
+            TextView dspTitle = Ui.title(context, "DSP Master Engine", Ui.TEXT_SECTION, Ui.TEXT);
             dspCard.addView(dspTitle);
             TextView dspDesc = Ui.meta(context, "RTA acústico de 10 bandas paramétricas, Bass Boost analógico e Surround 3D.");
             dspDesc.setTextColor(Ui.TEXT3);
@@ -2588,7 +2593,7 @@ final class Screens {
             LinearLayout privRow = Ui.row(context);
             privRow.setGravity(Gravity.CENTER_VERTICAL);
             privRow.addView(Glyph.view(context, Glyph.SHIELD, 22, Ui.CYAN));
-            TextView privTitle = Ui.title(context, "Zero Telemetria Externa", 15, Ui.TEXT);
+            TextView privTitle = Ui.title(context, "Zero Telemetria Externa", Ui.TEXT_SECTION, Ui.TEXT);
             privTitle.setPadding(Ui.dp(context, 8), 0, 0, 0);
             privRow.addView(privTitle);
             privCard.addView(privRow);
@@ -2681,7 +2686,7 @@ final class Screens {
                 ScrollView scroll = new ScrollView(context);
                 TextView content = new TextView(context);
                 content.setText(text);
-                content.setTextSize(11);
+                content.setTextSize(Ui.TEXT_META);
                 content.setTextColor(Ui.TEXT2);
                 content.setPadding(Ui.dp(context, 16), Ui.dp(context, 16), Ui.dp(context, 16), Ui.dp(context, 16));
                 scroll.addView(content);
@@ -2717,7 +2722,7 @@ final class Screens {
             LinearLayout switchRow = Ui.row(context);
             switchRow.setGravity(Gravity.CENTER_VERTICAL);
             LinearLayout switchWords = Ui.column(context);
-            switchWords.addView(Ui.title(context, "DSP Master Engine", 16, Ui.TEXT));
+            switchWords.addView(Ui.title(context, "DSP Master Engine", Ui.TEXT_SECTION, Ui.TEXT));
             TextView sub = Ui.meta(context, "Filtro acústico FIR de alta fidelidade");
             sub.setTextColor(Ui.TEXT3);
             switchWords.addView(sub);
@@ -2736,7 +2741,7 @@ final class Screens {
 
             // 2. Real-time Acoustic Transfer Spline Curve
             splineView = new EqualizerSplineView(context);
-            splineView.setBackground(Ui.surface(context, Ui.S1, 18, false));
+            splineView.setBackground(Ui.surfaceStrong(context, Ui.S1, Ui.RADIUS_L));
             LinearLayout.LayoutParams splineParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 160));
             splineParams.setMargins(Ui.dp(context, 20), Ui.dp(context, 10), Ui.dp(context, 20), 0);
             body.addView(splineView, splineParams);
@@ -2833,7 +2838,7 @@ final class Screens {
             outRow.addView(outIcon);
             LinearLayout outWords = Ui.column(context);
             outWords.setPadding(Ui.dp(context, 12), 0, 0, 0);
-            TextView outTitle = Ui.title(context, "Saída: Áudio Bit-Perfect / DSP 32-bit", 14, Ui.TEXT);
+            TextView outTitle = Ui.title(context, "Saída: Áudio Bit-Perfect / DSP 32-bit", Ui.TEXT_BODY, Ui.TEXT);
             TextView outSub = Ui.meta(context, "48 kHz · 24-bit Lossless · RTA FIR Ativo");
             outSub.setTextColor(Ui.TEXT3);
             outWords.addView(outTitle);
@@ -2849,7 +2854,7 @@ final class Screens {
             for (int i = 0; i < presetButtons.size(); i++) {
                 boolean active = i == currentPreset;
                 android.widget.Button b = presetButtons.get(i);
-                Ui.interactive(b, active ? Ui.withAlpha(Ui.CYAN, 0x24) : Ui.S2, 999);
+                Ui.interactive(b, active ? Ui.withAlpha(Ui.CYAN, 0x24) : Ui.S2, Ui.RADIUS_PILL);
                 b.setTextColor(active ? Ui.CYAN : Ui.TEXT2);
                 b.setSelected(active);
             }
@@ -2878,14 +2883,14 @@ final class Screens {
                     final int bandIdx = b;
                     LinearLayout col = Ui.column(context);
                     col.setGravity(Gravity.CENTER_HORIZONTAL);
-                    col.setBackground(Ui.surface(context, Ui.S2, 14, false));
+                    col.setBackground(Ui.surfaceStrong(context, Ui.S2, Ui.RADIUS_M));
                     col.setPadding(Ui.dp(context, 10), Ui.dp(context, 10), Ui.dp(context, 10), Ui.dp(context, 10));
 
                     TextView dbText = new TextView(context);
                     float currentDb = gains[b];
                     dbText.setText((currentDb >= 0 ? "+" : "") + String.format(java.util.Locale.US, "%.1f", currentDb));
                     dbText.setTextColor(Ui.CYAN);
-                    dbText.setTextSize(12);
+                    dbText.setTextSize(Ui.TEXT_META);
                     dbText.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
                     col.addView(dbText);
 
@@ -2911,7 +2916,6 @@ final class Screens {
 
                     TextView freqText = Ui.meta(context, labels[b]);
                     freqText.setTextColor(Ui.TEXT3);
-                    freqText.setTextSize(11);
                     col.addView(freqText);
 
                     LinearLayout.LayoutParams colParams = new LinearLayout.LayoutParams(-2, -2);
@@ -2946,7 +2950,7 @@ final class Screens {
             sovRow.addView(shield);
             LinearLayout sovWords = Ui.column(context);
             sovWords.setPadding(Ui.dp(context, 14), 0, 0, 0);
-            sovWords.addView(Ui.title(context, "Arquitetura Soberana Onda", 17, Ui.TEXT));
+            sovWords.addView(Ui.title(context, "Arquitetura Soberana Onda", Ui.TEXT_SECTION, Ui.TEXT));
             TextView sovSub = Ui.meta(context, "Privacidade Absoluta · Zero Rastreamento");
             sovSub.setTextColor(Ui.CYAN);
             sovWords.addView(sovSub);
@@ -2967,7 +2971,7 @@ final class Screens {
             LinearLayout pinHeader = Ui.row(context);
             pinHeader.setGravity(Gravity.CENTER_VERTICAL);
             pinHeader.addView(Glyph.view(context, Glyph.LOCK, 22, Ui.CYAN));
-            TextView pinTitle = Ui.title(context, "PIN de Segurança (4 dígitos)", 15, Ui.TEXT);
+            TextView pinTitle = Ui.title(context, "PIN de Segurança (4 dígitos)", Ui.TEXT_SECTION, Ui.TEXT);
             pinTitle.setPadding(Ui.dp(context, 10), 0, 0, 0);
             pinHeader.addView(pinTitle);
             pinCard.addView(pinHeader);
@@ -2982,7 +2986,7 @@ final class Screens {
             pinInput.setHintTextColor(Ui.TEXT3);
             pinInput.setTextColor(Ui.TEXT);
             pinInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-            pinInput.setBackground(Ui.surface(context, Ui.S2, 12, false));
+            pinInput.setBackground(Ui.surface(context, Ui.S2, Ui.RADIUS_S, false));
             pinInput.setPadding(Ui.dp(context, 14), Ui.dp(context, 10), Ui.dp(context, 14), Ui.dp(context, 10));
             pinCard.addView(pinInput, new LinearLayout.LayoutParams(-1, Ui.dp(context, 48)));
 

@@ -36,21 +36,22 @@ public final class CoverCache {
     public void load(ImageView view,String raw) {
         String url=raw==null?"":raw;
         Bitmap cached=memory.get(url);
-        if(url.equals(view.getTag()) && cached!=null) return;
+        if(url.equals(view.getTag()) && cached!=null) { Ui.stopShimmer(view); return; }
         view.setTag(url);
-        if(cached!=null) { view.setImageBitmap(cached); return; }
+        if(cached!=null) { Ui.stopShimmer(view); view.setImageBitmap(cached); return; }
         view.setImageResource(R.drawable.ic_onda);
-        if(url.isEmpty() || (!url.startsWith("content://") && UrlPolicy.host(url).isEmpty())) return;
-        if(!url.startsWith("content://") && dataSaverBlocks()) return; // Metered network + data saver: skip covers.
+        if(url.isEmpty() || (!url.startsWith("content://") && UrlPolicy.host(url).isEmpty())) { Ui.stopShimmer(view); return; }
+        if(!url.startsWith("content://") && dataSaverBlocks()) { Ui.stopShimmer(view); return; } // Metered network + data saver: skip covers.
         synchronized(pending) {
-            if(SystemClock.elapsedRealtime()-failures.getOrDefault(url,-60000L)<30000) return;
+            if(SystemClock.elapsedRealtime()-failures.getOrDefault(url,-60000L)<30000) { Ui.stopShimmer(view); return; }
             List<WeakReference<ImageView>> waiting=pending.get(url);
             if(waiting!=null) {
-                for(WeakReference<ImageView> ref:waiting) if(ref.get()==view) return;
-                waiting.add(new WeakReference<>(view)); return;
+                for(WeakReference<ImageView> ref:waiting) if(ref.get()==view) { Ui.startShimmer(view); return; }
+                waiting.add(new WeakReference<>(view)); Ui.startShimmer(view); return;
             }
             waiting=new ArrayList<>(); waiting.add(new WeakReference<>(view)); pending.put(url,waiting);
         }
+        Ui.startShimmer(view);
         workers.execute(()->{
             Bitmap bitmap=null;
             try { bitmap=read(url); } catch(Exception ignored) { }
@@ -62,8 +63,12 @@ public final class CoverCache {
                     waiting=pending.remove(url);
                     if(result==null) { if(failures.size()>100) failures.clear(); failures.put(url,SystemClock.elapsedRealtime()); }
                 }
-                if(waiting!=null && result!=null) for(WeakReference<ImageView> ref:waiting) {
-                    ImageView target=ref.get(); if(target!=null && url.equals(target.getTag())) target.setImageBitmap(result);
+                if(waiting!=null) for(WeakReference<ImageView> ref:waiting) {
+                    ImageView target=ref.get();
+                    if(target!=null && url.equals(target.getTag())) {
+                        Ui.stopShimmer(target);
+                        if(result!=null) target.setImageBitmap(result);
+                    }
                 }
             });
         });

@@ -74,10 +74,14 @@ final class Widgets {
     static LinearLayout trackRow(Context context, LibraryStore.Track track, String meta, String badge,
             int badgeColor, boolean highlight, TrackAction action) {
         LinearLayout row = Ui.row(context);
+        // Call sites put the row on the 20dp page margin, so the card edge
+        // aligns with section headers/carousel cards and the cover (20+10)
+        // aligns with carousel covers. Padding the row itself to 20 would
+        // push the cover to 40 and break that line.
         row.setPadding(Ui.dp(context, 10), Ui.dp(context, 8), Ui.dp(context, 2), Ui.dp(context, 8));
-        row.setBackground(Ui.surface(context, highlight ? Ui.withAlpha(Ui.CYAN, 0x14) : Ui.S1, 16, false));
+        row.setBackground(Ui.surfaceStrong(context, highlight ? Ui.withAlpha(Ui.CYAN, 0x14) : Ui.S1, Ui.RADIUS_M));
 
-        ImageView cover = Ui.cover(context, 52, 10);
+        ImageView cover = Ui.cover(context, 52, Ui.RADIUS_S);
         CoverCache.with(context).load(cover, track.thumbnail);
         cover.setContentDescription(null);
         row.addView(cover);
@@ -85,7 +89,7 @@ final class Widgets {
         LinearLayout words = Ui.column(context);
         words.setPadding(Ui.dp(context, 12), 0, Ui.dp(context, 2), 0);
         LinearLayout titleLine = Ui.row(context);
-        TextView title = Ui.title(context, track.title, 15, highlight ? Ui.CYAN : Ui.TEXT);
+        TextView title = Ui.title(context, track.title, Ui.TEXT_BODY, highlight ? Ui.CYAN : Ui.TEXT);
         title.setMaxLines(1);
         titleLine.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         if (badge != null && !badge.isEmpty()) {
@@ -123,7 +127,7 @@ final class Widgets {
         row.addView(more, new LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)));
 
         row.setContentDescription("Reproduzir " + track.title + (detail.isEmpty() ? "" : ", " + detail));
-        Ui.ripple(row, 16);
+        Ui.ripple(row, Ui.RADIUS_M);
         row.setFocusable(true);
         row.setClickable(true);
         row.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
@@ -147,19 +151,17 @@ final class Widgets {
             TrackAction action) {
         LinearLayout row = Ui.row(context);
         row.setPadding(Ui.dp(context, 6), Ui.dp(context, 4), Ui.dp(context, 6), Ui.dp(context, 4));
-        ImageView cover = Ui.cover(context, 40, 8);
+        ImageView cover = Ui.cover(context, 40, Ui.RADIUS_S);
         CoverCache.with(context).load(cover, track.thumbnail);
         row.addView(cover);
         LinearLayout words = Ui.column(context);
         words.setPadding(Ui.dp(context, 10), 0, Ui.dp(context, 6), 0);
-        TextView title = Ui.title(context, track.title, 14, current ? Ui.CYAN : Ui.TEXT);
+        TextView title = Ui.title(context, track.title, Ui.TEXT_BODY, current ? Ui.CYAN : Ui.TEXT);
         title.setMaxLines(1);
         words.addView(title);
-        TextView subtitle = Ui.meta(context, meta);
-        subtitle.setTextSize(11);
-        words.addView(subtitle);
+        words.addView(Ui.meta(context, meta));
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-        Ui.ripple(row, 12);
+        Ui.ripple(row, Ui.RADIUS_S);
         row.setFocusable(true);
         row.setClickable(true);
         row.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
@@ -178,10 +180,10 @@ final class Widgets {
             int widthDp, Runnable click, Runnable more) {
         LinearLayout card = Ui.column(context);
         card.setPadding(Ui.dp(context, 10), Ui.dp(context, 10), Ui.dp(context, 10), Ui.dp(context, 12));
-        card.setBackground(Ui.card(18));
+        card.setBackground(Ui.card(Ui.RADIUS_L));
 
         android.widget.FrameLayout artFrame = new android.widget.FrameLayout(context);
-        ImageView image = Ui.cover(context, 0, 14);
+        ImageView image = Ui.cover(context, 0, Ui.RADIUS_S);
         android.widget.FrameLayout.LayoutParams imageParams = new android.widget.FrameLayout.LayoutParams(
                 Ui.dp(context, widthDp - 20), Ui.dp(context, widthDp - 20));
         image.setLayoutParams(imageParams);
@@ -194,7 +196,7 @@ final class Widgets {
         playOverlay.setGravity(Gravity.CENTER);
         LinearLayout playCircle = Ui.column(context);
         playCircle.setGravity(Gravity.CENTER);
-        playCircle.setBackground(Ui.surface(context, Ui.CYAN, 999, false));
+        playCircle.setBackground(Ui.surface(context, Ui.CYAN, Ui.RADIUS_PILL, false));
         ImageView playIcon = Glyph.view(context, Glyph.PLAY, 16, Ui.S0);
         playCircle.addView(playIcon);
         playOverlay.addView(playCircle, new LinearLayout.LayoutParams(Ui.dp(context, 34), Ui.dp(context, 34)));
@@ -205,11 +207,11 @@ final class Widgets {
                 click.run();
         });
         playOverlay.setContentDescription("Tocar " + title);
-        Ui.ripple(playOverlay, 999);
+        Ui.ripple(playOverlay, Ui.RADIUS_PILL);
         artFrame.addView(playOverlay, playParams);
 
         card.addView(artFrame, new LinearLayout.LayoutParams(-2, -2));
-        TextView name = Ui.title(context, title, 14, Ui.TEXT);
+        TextView name = Ui.title(context, title, Ui.TEXT_BODY, Ui.TEXT);
         name.setMaxLines(2);
         name.setPadding(0, Ui.dp(context, 10), 0, 0);
         card.addView(name);
@@ -219,7 +221,7 @@ final class Widgets {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(Ui.dp(context, widthDp), -2);
         params.rightMargin = Ui.dp(context, 10);
         card.setLayoutParams(params);
-        Ui.ripple(card, 18);
+        Ui.ripple(card, Ui.RADIUS_L);
         card.setOnClickListener(v -> {
             if (click != null)
                 click.run();
@@ -235,14 +237,14 @@ final class Widgets {
     /** Wide "shelf" row: cover + two lines + chevron. */
     static LinearLayout shelfRow(Context context, String title, String subtitle, String coverUrl, Runnable click) {
         LinearLayout card = Ui.row(context);
-        card.setPadding(Ui.dp(context, 10), Ui.dp(context, 10), Ui.dp(context, 14), Ui.dp(context, 10));
-        card.setBackground(Ui.card(18));
-        ImageView image = Ui.cover(context, 56, 12);
+        card.setPadding(Ui.dp(context, 10), Ui.dp(context, 10), Ui.dp(context, 10), Ui.dp(context, 10));
+        card.setBackground(Ui.card(Ui.RADIUS_L));
+        ImageView image = Ui.cover(context, 56, Ui.RADIUS_S);
         CoverCache.with(context).load(image, coverUrl);
         card.addView(image);
         LinearLayout words = Ui.column(context);
         words.setPadding(Ui.dp(context, 12), 0, 0, 0);
-        TextView name = Ui.title(context, title, 15, Ui.TEXT);
+        TextView name = Ui.title(context, title, Ui.TEXT_BODY, Ui.TEXT);
         name.setMaxLines(1);
         words.addView(name);
         TextView detail = Ui.meta(context, subtitle);
@@ -252,7 +254,7 @@ final class Widgets {
         ImageView chevron = Glyph.view(context, Glyph.MORE, 16, Ui.TEXT3);
         card.addView(chevron);
         card.setOnClickListener(v -> click.run());
-        Ui.ripple(card, 18);
+        Ui.ripple(card, Ui.RADIUS_L);
         return card;
     }
 
@@ -262,8 +264,8 @@ final class Widgets {
         view.setMinimumWidth(Ui.dp(context, Ui.TOUCH));
         view.setMinimumHeight(Ui.dp(context, Ui.TOUCH));
         view.setPadding(Ui.dp(context, 8), Ui.dp(context, 8), Ui.dp(context, 8), Ui.dp(context, 8));
-        Ui.roundClip(view, 999);
-        Ui.ripple(view, 999);
+        Ui.roundClip(view, Ui.RADIUS_PILL);
+        Ui.ripple(view, Ui.RADIUS_PILL);
         view.setContentDescription(null);
         return view;
     }
@@ -368,12 +370,12 @@ final class Widgets {
     private static View menuHeader(Context context, LibraryStore.Track track) {
         LinearLayout header = Ui.row(context);
         header.setPadding(Ui.dp(context, 20), Ui.dp(context, 16), Ui.dp(context, 20), Ui.dp(context, 8));
-        ImageView cover = Ui.cover(context, 44, 10);
+        ImageView cover = Ui.cover(context, 44, Ui.RADIUS_S);
         CoverCache.with(context).load(cover, track.thumbnail);
         header.addView(cover);
         LinearLayout words = Ui.column(context);
         words.setPadding(Ui.dp(context, 12), 0, 0, 0);
-        TextView title = Ui.title(context, track.title, 15, Ui.TEXT);
+        TextView title = Ui.title(context, track.title, Ui.TEXT_BODY, Ui.TEXT);
         title.setMaxLines(1);
         words.addView(title);
         words.addView(Ui.meta(context, track.artist()));
@@ -412,11 +414,43 @@ final class Widgets {
                 .setPositiveButton("Entendi", null).show();
     }
 
+    /** Skeleton track rows for search loading: S3 blocks, alpha shimmer. */
+    static void addSkeletonRows(LinearLayout parent, Context context, int count) {
+        for (int i = 0; i < count; i++) {
+            LinearLayout row = Ui.row(context);
+            row.setPadding(Ui.dp(context, 10), Ui.dp(context, 8), Ui.dp(context, 10), Ui.dp(context, 8));
+            row.setBackground(Ui.surfaceStrong(context, Ui.S1, Ui.RADIUS_M));
+            row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            View cover = new View(context);
+            cover.setBackground(Ui.placeholder(context, Ui.RADIUS_S));
+            row.addView(cover, new LinearLayout.LayoutParams(Ui.dp(context, 52), Ui.dp(context, 52)));
+            LinearLayout words = Ui.column(context);
+            words.setPadding(Ui.dp(context, 12), 0, 0, 0);
+            View titleBar = new View(context);
+            titleBar.setBackground(Ui.placeholder(context, Ui.RADIUS_PILL));
+            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 14));
+            titleParams.rightMargin = Ui.dp(context, 48);
+            words.addView(titleBar, titleParams);
+            View metaBar = new View(context);
+            metaBar.setBackground(Ui.placeholder(context, Ui.RADIUS_PILL));
+            LinearLayout.LayoutParams metaParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 12));
+            metaParams.topMargin = Ui.dp(context, 8);
+            metaParams.rightMargin = Ui.dp(context, 96);
+            words.addView(metaBar, metaParams);
+            row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+            params.setMargins(Ui.dp(context, Ui.PAGE_MARGIN), 0, Ui.dp(context, Ui.PAGE_MARGIN), Ui.dp(context, 6));
+            parent.addView(row, params);
+            Ui.startShimmer(row);
+        }
+    }
+
     /** Horizontal carousel with cards. */
     static android.widget.HorizontalScrollView carousel(Context context, int heightDp) {
         android.widget.HorizontalScrollView scroll = Ui.strip(context);
         LinearLayout rail = Ui.row(context);
-        rail.setPadding(Ui.dp(context, 20), 0, Ui.dp(context, 10), 0);
+        // Left on the page margin; right 10 + last card's 10 margin = 20 trailing.
+        rail.setPadding(Ui.dp(context, Ui.PAGE_MARGIN), 0, Ui.dp(context, 10), 0);
         scroll.addView(rail, new android.widget.HorizontalScrollView.LayoutParams(-2, -2));
         scroll.setTag(rail);
         return scroll;
