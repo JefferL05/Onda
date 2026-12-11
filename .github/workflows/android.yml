@@ -1,0 +1,67 @@
+name: Android
+
+# Valida cada push na main e cada pull request: testes puros (sem SDK),
+# build debug, lint e testes unitários JVM — o mesmo conjunto que o
+# build.ps1 roda localmente no Windows.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Testes puros de URL, biblioteca e fila (sem Android SDK)
+        run: |
+          mkdir -p build/policy-test
+          javac -encoding UTF-8 -d build/policy-test \
+            app/src/main/java/app/onda/mobile/UrlPolicy.java \
+            app/src/main/java/app/onda/mobile/LibraryQuery.java \
+            app/src/main/java/app/onda/mobile/QueueNavigator.java \
+            tests/UrlPolicyTest.java tests/LibraryRulesTest.java
+          java -cp build/policy-test UrlPolicyTest
+          java -cp build/policy-test LibraryRulesTest
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar plataforma e build-tools 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug, lint e testes unitários
+        # O gradlew está versionado sem bit de execução (100644), então o
+        # chmod é necessário em runners Linux/macOS.
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug lintDebug testDebugUnitTest
+
+      - name: Guardar relatórios em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-android
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
