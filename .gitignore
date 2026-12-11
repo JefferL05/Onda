@@ -7,9 +7,11 @@ local.properties
 .vscode/
 analysis/spotify/
 
-# Artefatos gerados pelo build (os APKs de dist/ já versionados não são
-# afetados; novos APKs de release continuam podendo ser adicionados de
-# propósito com "git add -f" ou removendo a regra abaixo).
+# APKs gerados localmente pelo build.ps1: a publicação é via GitHub
+# Releases, não versionando binários na árvore do repositório.
+dist/
+
+# Artefatos gerados pelo build.
 *.aab
 *.ap_
 .cxx/
