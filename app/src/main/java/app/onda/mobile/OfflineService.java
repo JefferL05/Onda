@@ -445,7 +445,7 @@ public final class OfflineService extends Service {
             boolean wasCancelled = false;
             try {
                 store.recoverInterrupted();
-                YoutubeAudio.Source source = YoutubeAudio.resolve(job.url, preferHigh);
+                YoutubeAudio.Source source = MusicSources.online().resolve(job.url, preferHigh);
                 if (cancelled.get()) throw new java.io.IOException("Download cancelado.");
                 file = store.file(job.id, source.extension);
                 long bytes = AudioDownload.transfer(source.url, file, cancelled, (received, total) -> main.post(() -> {
@@ -656,7 +656,7 @@ public final class OfflineService extends Service {
             refreshNotification(); emit();
             pendingResolve = resolver.submit(() -> {
                 try {
-                    YoutubeAudio.Source remote = YoutubeAudio.resolve(url, !dataSaver);
+                    YoutubeAudio.Source remote = MusicSources.online().resolve(url, !dataSaver);
                     main.post(() -> {
                         if (destroyed || request != generation) return;
                         LibraryStore.Track enriched = track(url);
