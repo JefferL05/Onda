@@ -1043,7 +1043,7 @@ final class Screens {
                 List<YoutubeSearch.Result> found = null;
                 String error = null;
                 try {
-                    found = YoutubeSearch.search(term, kind, 30);
+                    found = MusicSources.online().search(term, kind, 30);
                 } catch (Exception e) {
                     error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
                 }
@@ -2464,6 +2464,29 @@ final class Screens {
                 body.setTextSize(Ui.TEXT_BODY);
                 body.setLineSpacing(Ui.dp(context, 6), 1f);
                 card.addView(body);
+            }
+            if (text.isEmpty() && state.url != null) {
+                android.widget.Button fetch = Ui.ghost(context, "Buscar letra (LRCLIB)");
+                fetch.setOnClickListener(v -> {
+                    fetch.setEnabled(false);
+                    fetch.setText("Buscando letra…");
+                    String url = state.url;
+                    WORKERS.execute(() -> {
+                        String found = LrclibClient.fetch(state.title, state.artist, state.durationMs / 1000);
+                        host.runOnUiThread(() -> {
+                            if (!found.isEmpty()) {
+                                try { new LyricsStore(context).put(url, found); } catch (IllegalArgumentException ignored) { }
+                                Widgets.toast(context, "Letra encontrada e salva.");
+                            } else {
+                                Widgets.toast(context, "Letra não encontrada. Você pode colar a sua.");
+                            }
+                            refresh();
+                        });
+                    });
+                });
+                LinearLayout.LayoutParams fetchParams = new LinearLayout.LayoutParams(-1, Ui.dp(context, 48));
+                fetchParams.topMargin = Ui.dp(context, 8);
+                card.addView(fetch, fetchParams);
             }
             android.widget.Button edit = Ui.ghost(context, text.isEmpty() ? "Adicionar letras" : "Editar letras");
             edit.setOnClickListener(v -> editLyrics(state.url, text));

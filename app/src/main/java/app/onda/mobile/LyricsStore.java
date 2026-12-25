@@ -11,8 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lyrics the user typed or pasted (their own text, or text they are licensed
- * to use). The app never scrapes lyric sites.
+ * Lyrics the user typed/pasted, or fetched on demand from the LRCLIB public
+ * API (LrclibClient, only when the user taps the search button). The app
+ * never scrapes lyric sites.
  *
  * Two formats are supported under the same key so old entries keep working:
  * plain text, and timestamped lines `[mm:ss] texto`, which drive the
